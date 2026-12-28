@@ -140,6 +140,64 @@ test("buttons that arrive with a later page share the one player", async ({ page
 	expect(created).toHaveLength(1);
 });
 
+test("a track that failed to load plays after another press", async ({ page }) => {
+	await page.route("**/sway-1.mp3", (route) => route.abort());
+	await page.goto("/releases/sway/");
+	await page.getByRole("button", { name: "Play Taste of Dust" }).click();
+	const player = page.getByRole("region", { name: "Player" });
+	await expect(player.getByText("This track could not be played.")).toBeVisible();
+
+	await page.unroute("**/sway-1.mp3");
+	await player.getByRole("button", { name: "Play", exact: true }).click();
+	await waitForSound(page);
+	await expect(player.getByText("This track could not be played.")).toBeHidden();
+});
+
+test("a drag that outlives its track does not move the next one", async ({ page }) => {
+	await page.goto("/releases/sway/");
+	await page.getByRole("button", { name: "Play Taste of Dust" }).click();
+	await waitForSound(page);
+
+	const slider = page.getByRole("slider", { name: "Position" });
+	const box = await slider.boundingBox();
+	if (!box) throw new Error("The slider is not on the page");
+	const y = box.y + box.height / 2;
+	await page.mouse.move(box.x + box.width * 0.5, y);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width * 0.7, y);
+	await page.evaluate(() => {
+		window.probe.audio.currentTime = window.probe.audio.duration - 0.3;
+	});
+	await expect.poll(() => src(page)).toBe("/audio/test/sway-2.mp3");
+	await page.mouse.move(box.x + box.width * 0.75, y);
+	await page.mouse.up();
+	await waitForSound(page);
+	expect(await playhead(page)).toBeLessThan(5);
+
+	// The next drag works as usual.
+	await page.mouse.move(box.x + box.width * 0.5, y);
+	await page.mouse.down();
+	await page.mouse.up();
+	await expect.poll(() => playhead(page)).toBeGreaterThan(8);
+});
+
+test("a release button starts its release while all music is shuffled", async ({ page }) => {
+	await page.goto("/releases/");
+	const player = page.getByRole("region", { name: "Player" });
+	await page.getByRole("button", { name: "Shuffle all" }).click();
+	// Alpine Vic has one track, so one of the first two is from Sway.
+	if ((await src(page)).includes("alpine-vic")) {
+		await player.getByRole("button", { name: "Next" }).click();
+	}
+	await expect.poll(() => src(page)).toContain("sway");
+
+	await player.getByRole("button", { name: "Shuffle" }).click();
+	const main = page.getByRole("main");
+	await main.getByRole("button", { name: "Play Sway" }).click();
+	await expect.poll(() => src(page)).toBe("/audio/test/sway-1.mp3");
+	await expect(main.getByRole("button", { name: "Pause Sway" })).toBeVisible();
+});
+
 test("pages arrive as complete HTML", async ({ request }) => {
 	const html = await (await request.get("/releases/sway/")).text();
 	expect(html).toContain("The Places You Walk");

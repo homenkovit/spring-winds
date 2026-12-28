@@ -17,7 +17,8 @@ function formatTime(seconds: number): string {
 
 /** The bar at the bottom. It is kept between pages with transition:persist. */
 class SitePlayer extends ConnectedElement {
-	#seeking = false;
+	/** The track whose position is being dragged. */
+	#dragged: string | undefined;
 
 	protected connect() {
 		const toggle = this.find("[data-toggle]");
@@ -35,13 +36,34 @@ class SitePlayer extends ConnectedElement {
 		this.on(volume, "input", () => setVolume(volume.valueAsNumber));
 		// Seek once, on release, so that dragging does not stutter.
 		this.on(progress, "input", () => {
-			this.#seeking = true;
+			this.#dragged ??= $track.get()?.id;
+			if (this.#dragged !== $track.get()?.id) return;
 			this.find("[data-elapsed]").textContent = formatTime(progress.valueAsNumber);
 		});
 		this.on(progress, "change", () => {
-			this.#seeking = false;
-			seek(progress.valueAsNumber);
+			// The next track may have started during the drag: the chosen position is not for it.
+			const outdated = this.#dragged !== undefined && this.#dragged !== $track.get()?.id;
+			this.#dragged = undefined;
+			if (outdated) renderTime();
+			else seek(progress.valueAsNumber);
 		});
+		// A drag that was interrupted ends without a change event.
+		const forgetDrag = () => {
+			this.#dragged = undefined;
+		};
+		forgetDrag();
+		this.on(progress, "pointerdown", forgetDrag);
+		this.on(progress, "pointercancel", forgetDrag);
+
+		const renderTime = () => {
+			const { current, duration } = $time.get();
+			this.find("[data-remaining]").textContent = `-${formatTime(duration - current)}`;
+			if (this.#dragged !== undefined && this.#dragged === $track.get()?.id) return;
+			this.find("[data-elapsed]").textContent = formatTime(current);
+			progress.max = String(duration);
+			progress.value = String(current);
+			progress.setAttribute("aria-valuetext", `${formatTime(current)} of ${formatTime(duration)}`);
+		};
 
 		this.watch($track, (track) => {
 			const cover = this.find<HTMLImageElement>("[data-cover]");
@@ -65,14 +87,7 @@ class SitePlayer extends ConnectedElement {
 			this.find("[data-message]").textContent =
 				status === "error" ? "This track could not be played." : "";
 		});
-		this.watch($time, ({ current, duration }) => {
-			this.find("[data-remaining]").textContent = `-${formatTime(duration - current)}`;
-			if (this.#seeking) return;
-			this.find("[data-elapsed]").textContent = formatTime(current);
-			progress.max = String(duration);
-			progress.value = String(current);
-			progress.setAttribute("aria-valuetext", `${formatTime(current)} of ${formatTime(duration)}`);
-		});
+		this.watch($time, renderTime);
 		this.watch($nextQueue, (following) => {
 			nextButton.disabled = !following;
 		});

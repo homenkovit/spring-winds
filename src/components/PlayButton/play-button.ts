@@ -1,6 +1,6 @@
 import { ConnectedElement } from "../../player/connected-element";
 import { playRelease, togglePlay } from "../../player/player";
-import { $status, $track } from "../../player/store";
+import { $queue, $status, $track } from "../../player/store";
 
 /** Plays a release, or one of its tracks when data-track is set. */
 class PlayButton extends ConnectedElement {
@@ -10,14 +10,14 @@ class PlayButton extends ConnectedElement {
 			else playRelease(this.dataset.release ?? "", this.dataset.track);
 		});
 		this.watch($status, () => this.#render());
-		this.watch($track, () => this.#render());
+		this.watch($queue, () => this.#render());
 	}
 
+	/** A release is current only when it is the queue: its tracks also play in "Shuffle all". */
 	#isCurrent() {
-		const track = $track.get();
 		return this.dataset.track
-			? track?.id === this.dataset.track
-			: track !== undefined && track.release.slug === this.dataset.release;
+			? $track.get()?.id === this.dataset.track
+			: $queue.get()?.release === this.dataset.release;
 	}
 
 	#render() {

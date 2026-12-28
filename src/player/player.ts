@@ -45,8 +45,8 @@ export function togglePlay() {
 	if (!$queue.get()) {
 		const latest = releases.at(0);
 		if (latest) playRelease(latest.slug);
-	} else if (audio.paused) {
-		play();
+	} else if (audio.paused || audio.error) {
+		resume();
 	} else {
 		audio.pause();
 	}
@@ -100,6 +100,18 @@ function start(queue: Queue) {
 	audio.src = track.src;
 	$time.set({ current: 0, duration: track.duration });
 	updateMetadata();
+	play();
+}
+
+/** Goes on from where the sound stopped. */
+function resume() {
+	const track = $track.get();
+	if (audio.error && track) {
+		// A failed element never asks for its file again by itself, so load it anew.
+		const position = audio.currentTime;
+		audio.src = track.src;
+		audio.currentTime = position;
+	}
 	play();
 }
 
@@ -168,7 +180,7 @@ function updatePosition() {
 
 if ("mediaSession" in navigator) {
 	const { mediaSession } = navigator;
-	mediaSession.setActionHandler("play", play);
+	mediaSession.setActionHandler("play", resume);
 	mediaSession.setActionHandler("pause", () => audio.pause());
 	mediaSession.setActionHandler("previoustrack", previous);
 	$nextQueue.subscribe((following) => {
