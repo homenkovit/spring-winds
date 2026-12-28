@@ -140,6 +140,30 @@ test("buttons that arrive with a later page share the one player", async ({ page
 	expect(created).toHaveLength(1);
 });
 
+test("a release published while the tab is open plays", async ({ page }) => {
+	await page.goto("/");
+	await page.getByRole("main").getByRole("button", { name: "Play Alpine Vic" }).click();
+	await waitForSound(page);
+
+	// From now on the site has Sway under another address, as if it had just been published.
+	await page.route("**/releases/", async (route) => {
+		const response = await route.fetch();
+		const body = (await response.text())
+			.replaceAll('"sway', '"brand-new')
+			.replaceAll("Sway", "Brand New");
+		await route.fulfill({ response, body });
+	});
+	await page.getByRole("navigation").getByRole("link", { name: "Releases" }).click();
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Releases");
+	const player = page.getByRole("region", { name: "Player" });
+	await expect(player.getByText("Alpine Vic").first()).toBeVisible();
+	expect(await page.evaluate(() => window.probe.audio.paused)).toBe(false);
+
+	await page.getByRole("main").getByRole("button", { name: "Play Brand New" }).click();
+	await expect.poll(() => src(page)).toBe("/audio/test/sway-1.mp3");
+	await expect(player.getByRole("link", { name: "Brand New" })).toBeVisible();
+});
+
 test("a track that failed to load plays after another press", async ({ page }) => {
 	await page.route("**/sway-1.mp3", (route) => route.abort());
 	await page.goto("/releases/sway/");

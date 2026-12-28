@@ -15,6 +15,8 @@ The band's own website: listen to all the music and download it for free, withou
 - A component or layout with two or more files gets a folder: `Player/Player.astro`, its `Player.module.css` and its custom element `site-player.ts`. A single file stays flat. Import the file by name, without index files.
 - Styles live next to what they style, as CSS Modules. `src/styles/global.css` holds only colour variables, base type and element resets.
 - `src/pages` is routing, so files there that are not pages start with `_`: `_index.module.css`.
+- `src/content` is what the band publishes, `src/data` turns it into data for pages at build time. Browser code must not import from either: it gets the music from `src/player/catalog.ts`. How to add content is in [README.md](README.md#content).
+- Mark invented content with the word PLACEHOLDER.
 - `src/player` is logic without interface, plus the elements' base class. Elements read the stores and call the commands in `player.ts`; only that module writes to the stores.
 - Navigation connects and disconnects custom elements many times. Extend `ConnectedElement` and subscribe through its `on` and `watch`, which clean up after themselves.
 - TypeScript stays on 6 until `@astrojs/check` supports 7.

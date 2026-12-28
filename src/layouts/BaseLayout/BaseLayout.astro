@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import Player from "../../components/Player/Player.astro";
+import { catalog } from "../../data/releases";
 import "../../styles/global.css";
 import styles from "./BaseLayout.module.css";
 
@@ -10,6 +11,8 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+// A title with "</script>" in it must not end the element.
+const catalogJson = JSON.stringify(catalog).replaceAll("<", "\\u003c");
 const links = [
 	{ href: "/", label: "Home" },
 	{ href: "/releases/", label: "Releases" },
@@ -41,6 +44,7 @@ const isActive = (href: string) =>
 			</nav>
 		</header>
 		<main class={styles.main}><slot /></main>
+		<script type="application/json" id="catalog" is:inline set:html={catalogJson} />
 		<Player />
 	</body>
 </html>

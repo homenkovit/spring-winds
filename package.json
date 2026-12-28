@@ -10,7 +10,7 @@
 		"check:types": "astro check",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
-		"test:unit": "node --test src/player/queue.test.ts",
+		"test:unit": "node --test \"src/**/*.test.ts\"",
 		"test:e2e": "playwright test"
 	},
 	"dependencies": {

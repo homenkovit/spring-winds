@@ -1,7 +1,7 @@
 ---
 import PlayButton from "../../components/PlayButton/PlayButton.astro";
 import ShuffleButton from "../../components/ShuffleButton/ShuffleButton.astro";
-import { releases } from "../../data/catalog";
+import { releases } from "../../data/releases";
 import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
 import styles from "./_index.module.css";
 ---
@@ -12,7 +12,7 @@ import styles from "./_index.module.css";
 	<div class={styles.grid}>
 		{releases.map((release) => (
 			<article>
-				<img src={release.cover} alt="" width="240" height="240" />
+				<img src={release.cover.src} alt="" width="240" height="240" />
 				<h2>
 					<a href={`/releases/${release.slug}/`}>{release.title}</a>
 				</h2>

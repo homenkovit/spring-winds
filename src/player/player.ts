@@ -1,4 +1,4 @@
-import { allTracks, findRelease, releases } from "../data/catalog";
+import { allTracks, findRelease, releases } from "./catalog";
 import { createQueue, type Queue, setShuffled, stepBack } from "./queue";
 import {
 	$nextQueue,
@@ -162,11 +162,12 @@ audio.addEventListener("ended", () => {
 function updateMetadata() {
 	const track = $track.get();
 	if (!track || !("mediaSession" in navigator)) return;
+	const { cover } = track.release;
 	navigator.mediaSession.metadata = new MediaMetadata({
 		title: track.title,
 		artist: "Spring Winds",
 		album: track.release.title,
-		artwork: [{ src: track.release.cover, sizes: "512x512", type: "image/jpeg" }],
+		artwork: [{ src: cover.src, sizes: `${cover.size}x${cover.size}`, type: "image/jpeg" }],
 	});
 }
 

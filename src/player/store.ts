@@ -1,5 +1,5 @@
 import { atom, computed } from "nanostores";
-import { findTrack, olderRelease, type Release } from "../data/catalog";
+import { type CatalogRelease, findTrack, olderRelease } from "./catalog";
 import { advance, createQueue, type Queue } from "./queue";
 
 export type Status = "idle" | "loading" | "playing" | "paused" | "error";
@@ -25,7 +25,7 @@ export const $nextQueue = computed([$queue, $repeat, $shuffle], (queue, repeat, 
 });
 
 export function releaseQueue(
-	release: Release,
+	release: CatalogRelease,
 	options: { startId?: string; shuffled: boolean },
 ): Queue {
 	return createQueue(

@@ -1,0 +1,8 @@
+title: PLACEHOLDER album
+place: PLACEHOLDER city
+date: "2026-01-01" # PLACEHOLDER
+photos:
+  - image: ./1.jpg
+    alt: PLACEHOLDER description of the first photo
+  - image: ./2.jpg
+    alt: PLACEHOLDER description of the second photo

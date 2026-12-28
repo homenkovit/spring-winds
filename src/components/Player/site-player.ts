@@ -68,7 +68,7 @@ class SitePlayer extends ConnectedElement {
 		this.watch($track, (track) => {
 			const cover = this.find<HTMLImageElement>("[data-cover]");
 			cover.hidden = !track;
-			if (track) cover.src = track.release.cover;
+			if (track) cover.src = track.release.cover.src;
 
 			const title = this.find("[data-title]");
 			title.textContent = track?.title ?? "Nothing is playing";
