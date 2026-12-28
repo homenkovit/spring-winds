@@ -1,0 +1,26 @@
+---
+import { type Platform, platforms } from "../../data/platforms";
+import appleMusic from "./icons/apple-music.svg";
+import bandcamp from "./icons/bandcamp.svg";
+import spotify from "./icons/spotify.svg";
+import youtubeMusic from "./icons/youtube-music.svg";
+import styles from "./PlatformLinks.module.css";
+
+const icons: Record<Platform["id"], ImageMetadata> = {
+	spotify,
+	"youtube-music": youtubeMusic,
+	"apple-music": appleMusic,
+	bandcamp,
+};
+const linked = platforms.filter(({ href }) => href);
+---
+
+<ul class={styles.list} aria-label="Spring Winds on other platforms">
+	{linked.map(({ id, name, href }) => (
+		<li>
+			<a class={styles.link} href={href}>
+				<img class={styles.icon} src={icons[id].src} alt={name} width="32" height="32">
+			</a>
+		</li>
+	))}
+</ul>

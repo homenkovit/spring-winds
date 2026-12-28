@@ -1,8 +1,10 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import Header from "../../components/Header/Header.astro";
 import Player from "../../components/Player/Player.astro";
 import { catalog } from "../../data/releases";
 import "../../styles/global.css";
+import interUrl from "../../styles/inter/inter-latin.woff2?url";
 import styles from "./BaseLayout.module.css";
 
 interface Props {
@@ -13,36 +15,22 @@ interface Props {
 const { title, description } = Astro.props;
 // A title with "</script>" in it must not end the element.
 const catalogJson = JSON.stringify(catalog).replaceAll("<", "\\u003c");
-const links = [
-	{ href: "/", label: "Home" },
-	{ href: "/releases/", label: "Releases" },
-	{ href: "/photo/", label: "Photo" },
-];
-const isActive = (href: string) =>
-	href === "/" ? Astro.url.pathname === "/" : Astro.url.pathname.startsWith(href.slice(0, -1));
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class={styles.page}>
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="theme-color" content="#160021">
 		<title>{title}</title>
 		<meta name="description" content={description}>
 		<link rel="icon" href="data:,">
+		<link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin>
 		<ClientRouter />
 	</head>
 	<body class={styles.body}>
-		<header class={styles.header}>
-			<strong>SPRING WINDS</strong>
-			<nav class={styles.nav} aria-label="Main">
-				{links.map(({ href, label }) => (
-					<a class={styles.link} href={href} aria-current={isActive(href) ? "page" : undefined}>
-						{label}
-					</a>
-				))}
-			</nav>
-		</header>
+		<Header />
 		<main class={styles.main}><slot /></main>
 		<script type="application/json" id="catalog" is:inline set:html={catalogJson} />
 		<Player />

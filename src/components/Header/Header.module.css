@@ -1,0 +1,121 @@
+/* Heights are minimal ones: the header grows with the reader's font size. */
+.header {
+	position: relative;
+	z-index: 1;
+	color: white;
+	background: var(--dark);
+}
+
+.photo {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.content {
+	position: relative;
+	display: grid;
+	grid-template: "platforms" 66px "title" auto "nav" auto / 1fr;
+	box-sizing: border-box;
+	padding: 18px var(--page-gutter) 12px;
+}
+
+.title {
+	grid-area: title;
+	justify-self: start;
+	margin-block: 1.2rem 1rem;
+	font-size: 2.4rem;
+	line-height: 1.1;
+	letter-spacing: -0.015em;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+
+.nav {
+	grid-area: nav;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	column-gap: 16px;
+	max-width: 24rem;
+}
+
+.link {
+	padding-block: 0.5rem;
+	font-size: 1.375rem;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+
+.link:hover,
+.link[aria-current="page"] {
+	text-decoration: underline 2px;
+	text-underline-offset: 0.3em;
+}
+
+.platforms {
+	grid-area: platforms;
+	justify-self: end;
+}
+
+.header a:focus-visible {
+	outline: 2px solid white;
+	outline-offset: 4px;
+}
+
+/*
+ * On phones the top row, 84px with its padding, scrolls away, and the title with the menu stays.
+ * With large text it all scrolls away, or little room would be left for the page.
+ */
+@media (width < 37.5rem) and (height >= 34rem) {
+	.header {
+		position: sticky;
+		top: -84px;
+	}
+}
+
+@media (width >= 37.5rem) {
+	.content {
+		grid-template-rows: auto 1fr auto;
+		min-height: 295px;
+		padding-block: 20px 18px;
+	}
+
+	.title {
+		align-self: center;
+		margin-block: 0;
+		font-size: 3rem;
+	}
+
+	.nav {
+		justify-content: start;
+		column-gap: 83px;
+		max-width: none;
+	}
+
+	.link {
+		font-size: 1.5rem;
+	}
+}
+
+@media (width >= 68.75rem) {
+	.content {
+		grid-template: "title platforms" 1fr "nav nav" auto / 1fr auto;
+		padding-top: 42px;
+	}
+
+	.title {
+		align-self: start;
+	}
+}
+
+@media (width >= 120rem) {
+	.content {
+		min-height: 387px;
+	}
+}

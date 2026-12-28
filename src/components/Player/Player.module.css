@@ -1,12 +1,14 @@
 .player {
 	position: fixed;
 	inset: auto 0 0;
+	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.75rem 1.5rem;
 	padding: 0.75rem 1rem;
+	font-size: 1rem;
 	color: white;
 	background: var(--dark);
 }

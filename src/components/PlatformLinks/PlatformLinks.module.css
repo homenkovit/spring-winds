@@ -1,0 +1,17 @@
+.list {
+	display: flex;
+	/* The links are larger than the icons, for fingers. */
+	gap: 12px;
+	margin: -6px;
+	padding: 0;
+	list-style: none;
+}
+
+.link {
+	display: block;
+	padding: 6px;
+}
+
+.icon {
+	display: block;
+}

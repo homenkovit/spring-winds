@@ -14,6 +14,8 @@ The band's own website: listen to all the music and download it for free, withou
 
 - A component or layout with two or more files gets a folder: `Player/Player.astro`, its `Player.module.css` and its custom element `site-player.ts`. A single file stays flat. Import the file by name, without index files.
 - Styles live next to what they style, as CSS Modules. `src/styles/global.css` holds only colour variables, base type and element resets.
+- Units: `rem` for font sizes, vertical space around text and media queries; `px` for side margins, grid gaps, lines and icons, which must not take room from enlarged text. Boxes with text get `min-height`, not `height`. Check with the browser's font size at 32px.
+- Icons never go into component markup. One that keeps its own colours, like a platform's logo, is an SVG file next to its component, shown with `<img>`. Interface icons, which change colour, are `<symbol>`s in one shared SVG file, shown with `<use>` and coloured with `currentColor`. Serve that file from the site's own domain and do not inline it into pages: `<use>` does not work across domains, and one file is cached once. It appears with the first such icon.
 - `src/pages` is routing, so files there that are not pages start with `_`: `_index.module.css`.
 - `src/content` is what the band publishes, `src/data` turns it into data for pages at build time. Browser code must not import from either: it gets the music from `src/player/catalog.ts`. How to add content is in [README.md](README.md#content).
 - Mark invented content with the word PLACEHOLDER.

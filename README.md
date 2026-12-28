@@ -1,6 +1,6 @@
 # Spring Winds
 
-The band's website. For now it is a player prototype: the pages have no design, and test tones stand in for the music.
+The band's website. The header and base styles follow the mockups; the player and the pages are not designed yet, and test tones stand in for the music.
 
 Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
 
@@ -64,6 +64,10 @@ A Markdown file in `src/content/news` with a `date`. The text goes below the sec
 ### Add a photo album
 
 A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`, `place`, `date` and `photos`, a list where each photo has `image` and `alt`, its description for people who cannot see it.
+
+### Links to other platforms
+
+The icons in the header come from `src/data/platforms.ts`. A platform without an address is not shown.
 
 ## Player
 
