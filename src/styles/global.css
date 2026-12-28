@@ -1,0 +1,28 @@
+/* Only what every page shares. Other styles live next to their component, layout or page. */
+:root {
+	--dark: #160021;
+	--light: #f8f5ff;
+	--accent: #cbb2ff;
+	font-family: system-ui, sans-serif;
+	color: var(--dark);
+	background: var(--light);
+}
+
+body {
+	margin: 0;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	font: inherit;
+	cursor: pointer;
+}
+
+[hidden] {
+	display: none;
+}

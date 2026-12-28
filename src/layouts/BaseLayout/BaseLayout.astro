@@ -1,0 +1,46 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Player from "../../components/Player/Player.astro";
+import "../../styles/global.css";
+import styles from "./BaseLayout.module.css";
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const links = [
+	{ href: "/", label: "Home" },
+	{ href: "/releases/", label: "Releases" },
+	{ href: "/photo/", label: "Photo" },
+];
+const isActive = (href: string) =>
+	href === "/" ? Astro.url.pathname === "/" : Astro.url.pathname.startsWith(href.slice(0, -1));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>{title}</title>
+		<meta name="description" content={description}>
+		<link rel="icon" href="data:,">
+		<ClientRouter />
+	</head>
+	<body class={styles.body}>
+		<header class={styles.header}>
+			<strong>SPRING WINDS</strong>
+			<nav class={styles.nav} aria-label="Main">
+				{links.map(({ href, label }) => (
+					<a class={styles.link} href={href} aria-current={isActive(href) ? "page" : undefined}>
+						{label}
+					</a>
+				))}
+			</nav>
+		</header>
+		<main class={styles.main}><slot /></main>
+		<Player />
+	</body>
+</html>

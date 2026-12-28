@@ -1,0 +1,58 @@
+---
+import PlayIcon from "../PlayIcon/PlayIcon.astro";
+import styles from "./Player.module.css";
+---
+
+{/* biome-ignore lint/a11y/useSemanticElements: a custom element cannot be a <section> */}
+<site-player class={styles.player} transition:persist="player" role="region" aria-label="Player">
+	<div class={styles.now}>
+		<img data-cover src="data:," alt="" width="64" height="64" hidden>
+		<div>
+			<div data-title>Nothing is playing</div>
+			<a data-release-link href="/releases/" hidden>Releases</a>
+			<div data-message role="status"></div>
+		</div>
+	</div>
+	<div class={styles.controls}>
+		<div class={styles.buttons}>
+			<button class={styles.mode} type="button" data-shuffle aria-pressed="false">Shuffle</button>
+			<button type="button" data-previous>Prev</button>
+			<button type="button" data-toggle aria-label="Play">
+				<PlayIcon />
+			</button>
+			<button type="button" data-next disabled>Next</button>
+			<button class={styles.mode} type="button" data-repeat aria-pressed="false">
+				Repeat: off
+			</button>
+		</div>
+		<div class={styles.progress}>
+			<span data-elapsed>0:00</span>
+			<input
+				class={styles.position}
+				data-progress
+				type="range"
+				min="0"
+				max="0"
+				step="any"
+				value="0"
+				aria-label="Position"
+				disabled
+			>
+			<span data-remaining>-0:00</span>
+		</div>
+	</div>
+	<input
+		class={styles.volume}
+		data-volume
+		type="range"
+		min="0"
+		max="1"
+		step="any"
+		value="1"
+		aria-label="Volume"
+	>
+</site-player>
+
+<script>
+	import "./site-player";
+</script>

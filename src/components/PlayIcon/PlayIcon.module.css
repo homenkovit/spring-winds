@@ -1,0 +1,9 @@
+/* The custom element around the icon sets data-playing. */
+.pause,
+[data-playing] .play {
+	display: none;
+}
+
+[data-playing] .pause {
+	display: inline;
+}

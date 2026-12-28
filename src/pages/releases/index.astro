@@ -1,0 +1,26 @@
+---
+import PlayButton from "../../components/PlayButton/PlayButton.astro";
+import ShuffleButton from "../../components/ShuffleButton/ShuffleButton.astro";
+import { releases } from "../../data/catalog";
+import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
+import styles from "./_index.module.css";
+---
+
+<BaseLayout title="Releases – Spring Winds" description="All releases of Spring Winds.">
+	<h1>Releases</h1>
+	<ShuffleButton label="Shuffle all" />
+	<div class={styles.grid}>
+		{releases.map((release) => (
+			<article>
+				<img src={release.cover} alt="" width="240" height="240" />
+				<h2>
+					<a href={`/releases/${release.slug}/`}>{release.title}</a>
+				</h2>
+				<p>
+					{release.kind}, {release.date.slice(0, 4)}
+				</p>
+				<PlayButton release={release.slug} name={release.title} />
+			</article>
+		))}
+	</div>
+</BaseLayout>

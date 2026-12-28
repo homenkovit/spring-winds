@@ -1,0 +1,22 @@
+---
+import PlayIcon from "../PlayIcon/PlayIcon.astro";
+
+interface Props {
+	release: string;
+	/** What the button plays, for its accessible name. */
+	name: string;
+	track?: string;
+}
+
+const { release, track, name } = Astro.props;
+---
+
+<play-button data-release={release} data-track={track} data-name={name}>
+	<button type="button" aria-label={`Play ${name}`}>
+		<PlayIcon />
+	</button>
+</play-button>
+
+<script>
+	import "./play-button";
+</script>

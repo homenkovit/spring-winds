@@ -1,0 +1,16 @@
+---
+interface Props {
+	release?: string;
+	label: string;
+}
+
+const { release, label } = Astro.props;
+---
+
+<shuffle-button data-release={release}>
+	<button type="button">{label}</button>
+</shuffle-button>
+
+<script>
+	import "./shuffle-button";
+</script>

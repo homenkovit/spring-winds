@@ -1,0 +1,17 @@
+---
+import PlayButton from "../components/PlayButton/PlayButton.astro";
+import { releases } from "../data/catalog";
+import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
+
+const [latest] = releases;
+---
+
+<BaseLayout title="Spring Winds" description="Listen to and download the music of Spring Winds.">
+	<h1>Latest release</h1>
+	<article>
+		<img src={latest.cover} alt="" width="240" height="240">
+		<h2><a href={`/releases/${latest.slug}/`}>{latest.title}</a></h2>
+		<p>{latest.kind}, {latest.date.slice(0, 4)}</p>
+		<PlayButton release={latest.slug} name={latest.title} />
+	</article>
+</BaseLayout>

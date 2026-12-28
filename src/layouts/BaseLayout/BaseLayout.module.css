@@ -1,0 +1,21 @@
+.body {
+	/* Room for the fixed player. */
+	padding-bottom: 11rem;
+}
+
+.header,
+.main {
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 1.5rem;
+}
+
+.nav {
+	display: flex;
+	gap: 1.5rem;
+	margin-top: 1rem;
+}
+
+.link[aria-current="page"] {
+	font-weight: 700;
+}
