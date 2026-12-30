@@ -1,0 +1,35 @@
+.item {
+	width: 100%;
+	max-width: 762px;
+	margin-inline: auto;
+	font-size: 1.5rem;
+	font-weight: 500;
+	line-height: 1.42;
+	overflow-wrap: break-word;
+}
+
+.item p {
+	margin: 0 0 0.75rem;
+	text-wrap: pretty;
+}
+
+.item img {
+	height: auto;
+	border-radius: 4px;
+}
+
+.item a:hover {
+	color: var(--violet);
+}
+
+.date {
+	font-size: 1.125rem;
+	font-weight: 400;
+	color: var(--grey);
+}
+
+@media (width >= 37.5rem) {
+	.item {
+		text-align: center;
+	}
+}

@@ -177,6 +177,68 @@ test("lyrics follow the song", async ({ page }) => {
 	await expect(button).toBeDisabled();
 });
 
+test("lyrics open under any song in the releases window, also after a failure", async ({
+	page,
+}) => {
+	// The page behind has the same songs and must keep its own texts closed.
+	await page.goto("/releases/");
+	await player(page).getByRole("button", { name: "Open releases" }).click();
+	const releases = page.getByRole("dialog", { name: "Releases" });
+	const button = releases.getByRole("button", { name: "Lyrics of Old Pier" });
+	await page.route("**/lyrics/**", (route) => route.abort());
+	await button.click();
+	await expect(releases.getByText("The lyrics could not be loaded.")).toBeVisible();
+	await button.click();
+	await page.unroute("**/lyrics/**");
+	await button.click();
+	const text = releases.getByText("The boards remember");
+	await expect(text).toBeVisible();
+	await expect(page.getByRole("main").getByText("The boards remember")).toBeHidden();
+
+	await text.hover();
+	await page.mouse.wheel(0, 900);
+	await expect(text).toBeInViewport();
+	await expect(button).toBeInViewport();
+	await button.click();
+	await expect(text).toBeHidden();
+	await expect(button).toBeInViewport();
+
+	await releases.getByRole("link", { name: "Lone Star" }).click();
+	await releases.getByRole("button", { name: "Lyrics of Lone Star" }).click();
+	await expect(releases.getByText("Second verse")).toBeVisible();
+});
+
+test("back in the list the release is where it was, also after lyrics above it", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 850 });
+	await page.goto("/photo/");
+	await player(page).getByRole("button", { name: "Open releases" }).click();
+	const releases = page.getByRole("dialog", { name: "Releases" });
+	await releases.getByRole("button", { name: "Lyrics of Lone Star" }).click();
+	await expect(releases.getByText("Second verse")).toBeVisible();
+	const link = releases.getByRole("link", { name: "Harbor" });
+	const top = () => link.evaluate((element) => element.getBoundingClientRect().top);
+	await releases.evaluate((dialog, by) => dialog.scrollBy(0, by), (await top()) - 300);
+	expect(await top()).toBeCloseTo(300, 0);
+	await link.click();
+	await releases.getByRole("button", { name: "Back to releases" }).click();
+	await expect(link).toBeFocused();
+	expect(await top()).toBeCloseTo(300, 0);
+});
+
+test("on a phone on its side the row of an open song leaves room for the lyrics", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 740, height: 340 });
+	await page.goto("/releases/harbor/");
+	const button = page.getByRole("main").getByRole("button", { name: "Lyrics of Old Pier" });
+	await button.click();
+	await page.getByText("The boards remember").hover();
+	await page.mouse.wheel(0, 600);
+	await expect(button).not.toBeInViewport();
+});
+
 test("the current song downloads in both formats without stopping", async ({ page }) => {
 	await playLoneStar(page);
 	for (const format of ["mp3", "flac"]) {
@@ -251,7 +313,9 @@ test.describe("on a phone", () => {
 			.getByRole("dialog", { name: "Lyrics" })
 			.getByRole("button", { name: "Close" })
 			.click();
-		await expect(next).toBeVisible();
+		await expect(next).toBeHidden();
+
+		await player(page).locator("[data-now]").click();
 
 		await player(page).getByRole("button", { name: "Back to the page" }).click();
 		await expect(next).toBeHidden();
@@ -592,7 +656,12 @@ test.describe("pulled down by a finger", () => {
 			await pull(100, from, from + 400);
 			await expect(main).toBeVisible();
 			expect((await sheet.boundingBox())?.y).toBeGreaterThan(300);
+			// Slow at the start, it would seem to wait after the finger.
+			const motion = page.waitForFunction(
+				() => document.documentElement.dataset.playerMotion === "down song pulled",
+			);
 			await lift();
+			await motion;
 			await expect(next).toBeHidden();
 			await expect(main).toHaveJSProperty("inert", false);
 			await expect(sheet).toHaveCSS("translate", "none");
@@ -620,14 +689,14 @@ test.describe("pulled down by a finger", () => {
 		await pull(100, 30, 170);
 		await expect(sheet).toHaveAttribute("data-pulled");
 		await page.evaluate(() => history.back());
-		await expect(page.locator("main h1")).toHaveText("Latest release");
+		await expect(page.locator("main h1")).toHaveText("News and releases");
 		await lift();
 		await expect(sheet).not.toHaveAttribute("data-pulled");
 		await expect(sheet).toHaveCSS("translate", "none");
 		await expect(player(page).locator("[data-toggle]")).toBeInViewport({ ratio: 1 });
 	});
 
-	test("releases lead to the page and lyrics to the song", async ({ page }) => {
+	test("releases and lyrics close to the page, and the bar leads to the song", async ({ page }) => {
 		await playLoneStar(page);
 		const { pull, lift } = await finger(page);
 		const now = player(page).locator("[data-now]");
@@ -639,8 +708,30 @@ test.describe("pulled down by a finger", () => {
 		await atRest(page);
 		const lyrics = page.getByRole("dialog", { name: "Lyrics" });
 		await pull(100, 30, 400);
-		await expect(main).toBeHidden();
+		await expect(main).toBeVisible();
 		await lift();
+		await expect(lyrics).toBeHidden();
+		await expect(next).toBeHidden();
+		await expect(main).toHaveJSProperty("inert", false);
+
+		await now.click();
+		for (const close of [
+			() => lyrics.getByRole("button", { name: "Close" }).click(),
+			() => page.keyboard.press("Escape"),
+		]) {
+			await player(page).getByRole("button", { name: "Lyrics" }).click();
+			await atRest(page);
+			await close();
+			await expect(lyrics).toBeHidden();
+			await expect(next).toBeHidden();
+			await expect(now).toBeFocused();
+			await now.click();
+			await atRest(page);
+		}
+
+		await player(page).getByRole("button", { name: "Lyrics" }).click();
+		await atRest(page);
+		await now.click();
 		await expect(lyrics).toBeHidden();
 		await expect(next).toBeVisible();
 
@@ -711,17 +802,22 @@ test.describe("the way things move", () => {
 		page,
 	}) => {
 		await playLoneStar(page);
-		await press(page, "[data-now]");
-		await atRest(page);
-		for (const selector of ["[data-open-lyrics]", `${lyrics} [data-close]`, openAll]) {
-			const { way, moves } = await press(page, selector);
+		for (const [open, window] of [
+			["[data-open-lyrics]", lyrics],
+			[openAll, releases],
+		]) {
+			await press(page, "[data-now]");
+			await atRest(page);
+			const { way, moves } = await press(page, open);
 			expect(way).toBe("inside song");
 			expect(moves.join()).not.toContain("below");
 			await atRest(page);
+			const closing = await press(page, `${window} [data-close]`);
+			expect(closing.way).toBe("down");
+			expect(closing.moves).toContain("window: to-below");
+			await atRest(page);
+			await expect(page.locator(window)).toBeHidden();
 		}
-		expect((await press(page, `${releases} [data-close]`)).moves).toContain("window: to-below");
-		await atRest(page);
-		await expect(page.locator(releases)).toBeHidden();
 
 		await page.setViewportSize({ width: 1280, height: 800 });
 		expect((await press(page, openAll)).moves).toContain("window: from-below");

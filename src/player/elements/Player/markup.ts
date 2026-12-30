@@ -3,8 +3,7 @@ import { html } from "../html";
 import { icon } from "../Icon/markup";
 import "../motion.css";
 import { playIcon } from "../PlayIcon/markup";
-import { releaseViewSwitch } from "../ReleaseList/markup";
-import { shuffleButton } from "../ShuffleButton/markup";
+import { releaseListHeader } from "../ReleaseList/markup";
 import styles from "./Player.module.css";
 import windowStyles from "./PlayerWindows.module.css";
 
@@ -133,11 +132,7 @@ export const playerContents = () => html`
 			closedby="closerequest"
 		>
 			${closeButton()}
-			<div class="${windowStyles.header}" data-releases-header>
-				<h1>Releases</h1>
-				${shuffleButton({ label: "Shuffle all", class: windowStyles.shuffle, icon: icon("shuffle") })}
-				${releaseViewSwitch()}
-			</div>
+			<div class="${windowStyles.header}" data-releases-header>${releaseListHeader()}</div>
 			<div class="${windowStyles.backRow}" data-back-row hidden>
 				<button class="${windowStyles.back}" type="button" data-back>
 					${icon("arrow-left", { size: 20 })}

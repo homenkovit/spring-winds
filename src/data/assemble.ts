@@ -17,6 +17,12 @@ export interface ReleaseEntry {
 	};
 }
 
+export interface NewsEntry {
+	id: string;
+	body?: string;
+	data: { date: string };
+}
+
 export interface CoverImage {
 	src: string;
 	width: number;
@@ -115,4 +121,13 @@ export function cleanLyrics(text: string): string {
 		.replaceAll("\r\n", "\n")
 		.replace(/^\s*\n/, "")
 		.trimEnd();
+}
+
+export function assembleNews<Entry extends NewsEntry>(news: Entry[]): Entry[] {
+	for (const { id, body } of news) {
+		if (!body?.trim()) throw new Error(`News "${id}" has no text below the second "---".`);
+	}
+	return news.toSorted(
+		(a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id),
+	);
 }

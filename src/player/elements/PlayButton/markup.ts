@@ -1,13 +1,12 @@
 import { html, type Markup } from "../html";
-import { playIcon } from "../PlayIcon/markup";
 import styles from "./PlayButton.module.css";
 
-export interface PlayButtonOptions {
+interface PlayButtonOptions {
 	releaseSlug: string;
 	name: string;
 	trackId?: string;
 	class?: string;
-	contents?: Markup;
+	contents: Markup;
 }
 
 export const playButton = ({
@@ -15,7 +14,7 @@ export const playButton = ({
 	name,
 	trackId,
 	class: className = styles.round,
-	contents = playIcon(22),
+	contents,
 }: PlayButtonOptions) => html`
 	<play-button
 		data-release="${releaseSlug}"

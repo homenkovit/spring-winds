@@ -68,6 +68,7 @@ button {
 	cursor: pointer;
 }
 
-[hidden] {
+/* "until-found" is hidden by the browser in its own way, or its search would not see the text. */
+[hidden]:not([hidden="until-found"]) {
 	display: none;
 }

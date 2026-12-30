@@ -1,17 +1,22 @@
 ---
-import PlayButton from "../components/PlayButton.astro";
-import { catalog } from "../data/releases";
+import NewsItem from "../components/NewsItem/NewsItem.astro";
+import ReleaseItem from "../components/ReleaseItem.astro";
+import { feed } from "../data/feed";
 import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
-
-const [latest] = catalog;
+import styles from "./_index.module.css";
 ---
 
 <BaseLayout title="Spring Winds" description="Listen to and download the music of Spring Winds.">
-	<h1>Latest release</h1>
-	<article>
-		<img src={latest.cover.src} alt="" width="240" height="240">
-		<h2><a href={latest.url}>{latest.title}</a></h2>
-		<p>{latest.kind}, {latest.year}</p>
-		<PlayButton releaseSlug={latest.slug} name={latest.title} />
-	</article>
+	<div class={styles.home}>
+		<h1 class={styles.heading}>News and releases</h1>
+		{feed.map((item, index) =>
+			"news" in item ? (
+				<NewsItem item={item.news} />
+			) : (
+				<div class={styles.release}>
+					<ReleaseItem release={item.release} view="tiles" eager={index < 2} />
+				</div>
+			),
+		)}
+	</div>
 </BaseLayout>

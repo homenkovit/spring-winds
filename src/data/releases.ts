@@ -37,6 +37,10 @@ for (const { slug, archives, tracks } of releases) {
 	for (const { id, audio, flac } of tracks) checkAudioFiles(`Track "${id}"`, [audio, flac]);
 }
 
+export const lyrics: Record<string, string> = Object.fromEntries(
+	releases.flatMap(({ tracks }) => tracks.map((track) => [track.id, track.lyrics])),
+);
+
 export const catalog: CatalogRelease[] = releases.map((release) => ({
 	slug: release.slug,
 	title: release.title,

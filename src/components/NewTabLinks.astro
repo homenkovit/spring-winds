@@ -1,0 +1,8 @@
+---
+// Links to other sites in a Markdown text: opened in the same tab they would stop the music.
+const html = await Astro.slots.render("default");
+---
+
+<Fragment
+	set:html={html.replace(/<a (?=[^>]*href="https?:)/g, '<a target="_blank" rel="noopener" ')}
+/>

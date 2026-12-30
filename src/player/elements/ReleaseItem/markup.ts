@@ -2,19 +2,33 @@ import type { CatalogRelease, CatalogTrack } from "../../catalog";
 import { formatTime, summarizeTracks } from "../../format";
 import { downloadButton } from "../DownloadButton/markup";
 import { html } from "../html";
-import { icon } from "../Icon/markup";
+import { lyricsButton, songLyrics } from "../LyricsButton/markup";
 import { playButton } from "../PlayButton/markup";
 import { playIcon } from "../PlayIcon/markup";
 import { shuffleButton } from "../ShuffleButton/markup";
 import styles from "./ReleaseItem.module.css";
 
-/** Alone, it is always shown in full, on phones with a small cover. */
-export const releaseItem = (release: CatalogRelease, { alone = false } = {}) => html`
-	<release-item data-release="${release.slug}" ${alone && html`data-view="alone"`}>
+/** The texts by the ids of tracks, or each from its own file when it is opened. */
+export type Lyrics = Record<string, string> | "on demand";
+
+export interface ReleaseItemOptions {
+	/** Without it the list around decides. "alone" is shown in full, on phones with a small cover. */
+	view?: "alone" | "tiles";
+	/** For a cover that is on the screen from the start. */
+	eager?: boolean;
+	/** Its title is the heading of the page, and a single shows its lyrics at once. */
+	ownPage?: boolean;
+	lyrics?: Lyrics;
+}
+
+export const releaseItem = (release: CatalogRelease, options: ReleaseItemOptions) => {
+	const { view, eager, ownPage } = options;
+	return html`
+	<release-item data-release="${release.slug}" ${view !== undefined && html`data-view="${view}"`}>
 		<article class="${styles.item}">
 			<div class="${styles.head}">
 				<div class="${styles.cover}">
-					<img src="${release.cover.src}" alt="" width="274" height="274" loading="lazy">
+					<img src="${release.cover.src}" alt="" width="274" height="274" ${!eager && html`loading="lazy"`}>
 					<div class="${styles.play}">
 						${playButton({
 							releaseSlug: release.slug,
@@ -24,19 +38,29 @@ export const releaseItem = (release: CatalogRelease, { alone = false } = {}) => 
 					</div>
 				</div>
 				<div class="${styles.info}">
-					<h2 class="${styles.title}"><a href="${release.url}" data-release-link>${release.title}</a></h2>
+					${
+						ownPage
+							? html`<h1 class="${styles.title}">${release.title}</h1>`
+							: html`<h2 class="${styles.title}"><a href="${release.url}" data-release-link>${release.title}</a></h2>`
+					}
 					<p class="${styles.kind}">${release.kind} <span class="${styles.year}">${release.year}</span></p>
 					<p class="${styles.summary}">${summarizeTracks(release.tracks)}</p>
 					${release.links.length > 0 && links(release)}
 					${actions(release)}
 				</div>
 			</div>
-			<ol class="${styles.tracks}">
-				${release.tracks.map((track, index) => trackRow(release, track, index + 1))}
-			</ol>
+			${
+				view !== "tiles" &&
+				html`
+					<ol class="${styles.tracks}">
+						${release.tracks.map((track, index) => trackItem(release, track, index + 1, options))}
+					</ol>
+				`
+			}
 		</article>
 	</release-item>
 `;
+};
 
 /** In a new tab: leaving the site stops the music. */
 const links = (release: CatalogRelease) => html`
@@ -59,12 +83,7 @@ const actions = (release: CatalogRelease) => {
 	}
 	return html`
 		<div class="${styles.actions}">
-			${shuffleButton({
-				releaseSlug: slug,
-				label: `Shuffle ${title}`,
-				class: styles.icon,
-				icon: icon("shuffle"),
-			})}
+			${shuffleButton({ releaseSlug: slug, label: `Shuffle ${title}`, class: styles.icon })}
 			${
 				archives !== undefined &&
 				downloadButton({
@@ -79,22 +98,43 @@ const actions = (release: CatalogRelease) => {
 const trackDownload = ({ artist }: CatalogRelease, { title, src, flac }: CatalogTrack) =>
 	downloadButton({ files: { artist, title, mp3: src, flac }, class: styles.icon });
 
-const trackRow = (release: CatalogRelease, track: CatalogTrack, number: number) => html`
-	<li class="${styles.track}">
-		${playButton({
-			releaseSlug: release.slug,
-			trackId: track.id,
-			name: track.title,
-			class: styles.trackButton,
-			contents: html`
-				<span class="${styles.number}">
-					<span class="${styles.index}">${number}</span>
-					<span class="${styles.trackIcon}">${playIcon(24)}</span>
-				</span>
-				<span class="${styles.trackTitle}">${track.title}</span>
-			`,
-		})}
-		${trackDownload(release, track)}
-		<span class="${styles.duration}">${formatTime(track.duration)}</span>
-	</li>
-`;
+const trackItem = (
+	release: CatalogRelease,
+	track: CatalogTrack,
+	number: number,
+	{ lyrics, ownPage }: ReleaseItemOptions,
+) => {
+	const { lyricsUrl } = track;
+	const hasLyrics = lyrics !== undefined && lyricsUrl !== undefined;
+	const alwaysOpen = ownPage === true && release.tracks.length === 1;
+	return html`
+		<li>
+			<div class="${styles.track}">
+				${playButton({
+					releaseSlug: release.slug,
+					trackId: track.id,
+					name: track.title,
+					class: styles.trackButton,
+					contents: html`
+						<span class="${styles.number}">
+							<span class="${styles.index}">${number}</span>
+							<span class="${styles.trackIcon}">${playIcon(24)}</span>
+						</span>
+						<span class="${styles.trackTitle}">${track.title}</span>
+					`,
+				})}
+				${hasLyrics && !alwaysOpen && lyricsButton({ name: track.title, class: styles.icon })}
+				${trackDownload(release, track)}
+				<span class="${styles.duration}">${formatTime(track.duration)}</span>
+			</div>
+			${
+				hasLyrics &&
+				songLyrics({
+					from: lyrics === "on demand" ? { url: lyricsUrl } : { text: lyrics[track.id] },
+					open: alwaysOpen,
+					class: styles.lyrics,
+				})
+			}
+		</li>
+	`;
+};

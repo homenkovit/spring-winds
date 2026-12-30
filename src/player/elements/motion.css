@@ -2,7 +2,8 @@
  * How the looks change into one another, see motion.ts. The browser moves everything with a name
  * from its old place to the new one. The attribute says where the player goes: "up" from the page,
  * "down" to the page, or "inside", between the song and the windows. It has "song" as well when the
- * bar grows into the song or the song shrinks into the bar.
+ * bar grows into the song or the song shrinks into the bar, and "pulled" when a finger has just let
+ * the sheet go.
  */
 :root[data-player-motion] {
 	&::view-transition-group(*),
@@ -10,6 +11,12 @@
 	&::view-transition-new(*) {
 		animation-duration: 0.36s;
 		animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+	}
+
+	&[data-player-motion~="pulled"]::view-transition-group(*),
+	&[data-player-motion~="pulled"]::view-transition-old(*),
+	&[data-player-motion~="pulled"]::view-transition-new(*) {
+		animation-timing-function: cubic-bezier(0.25, 0.5, 0.25, 1);
 	}
 
 	/* As they lie on the screen. The browser would put on top what was not there before. */

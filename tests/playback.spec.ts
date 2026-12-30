@@ -57,7 +57,7 @@ test("music goes on through links and the back button", async ({ page }) => {
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Releases");
 	await page.getByRole("main").getByRole("link", { name: "Lone Star" }).click();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lone Star");
-	await expect(page.getByRole("listitem").getByRole("button")).toHaveAccessibleName(
+	await expect(page.getByRole("listitem").getByRole("button").first()).toHaveAccessibleName(
 		"Pause Lone Star",
 	);
 	await nav.getByRole("link", { name: "Photo" }).click();
@@ -97,7 +97,7 @@ test("music goes on when a link leads to another site", async ({ page, context }
 	};
 	await follow(page.getByRole("link", { name: "Bandcamp" }));
 	await page.getByRole("button", { name: "Open releases" }).click();
-	await follow(page.getByRole("link", { name: "Add to Spotify" }).first());
+	await follow(page.getByRole("dialog").getByRole("link", { name: "Add to Spotify" }));
 });
 
 test("a finished release is followed by the older one, and the oldest one stops", async ({
@@ -130,7 +130,6 @@ test("the next button is off when nothing follows", async ({ page }) => {
 	await page.goto("/releases/");
 	const player = page.getByRole("region", { name: "Player" });
 	const next = player.getByRole("button", { name: "Next" });
-	await expect(next).toBeDisabled();
 
 	await page.getByRole("button", { name: "Shuffle all" }).click();
 	for (let track = 1; track < 7; track++) await next.click();
@@ -179,12 +178,69 @@ test("the volume slider changes the volume", async ({ page }) => {
 	expect(await page.evaluate(() => window.probe.audio.volume)).toBe(0.5);
 });
 
-test("the player starts the latest release when nothing was chosen", async ({ page }) => {
+test("the latest release waits in the player until something is chosen", async ({ page }) => {
 	await page.goto("/photo/");
 	const player = page.getByRole("region", { name: "Player" });
+	await expect(player.locator("[data-title]")).toHaveText("Lone Star");
+	expect(await paused(page)).toBe(true);
+
 	await player.getByRole("button", { name: "Play", exact: true }).click();
 	await waitForSound(page);
 	expect(await src(page)).toBe("/audio/lone-star.mp3");
+});
+
+test("the chosen track loads after the page, but not when data is being saved", async ({
+	page,
+}) => {
+	const requests: string[] = [];
+	page.on("request", (request) => {
+		if (request.url().includes("/audio/")) requests.push(new URL(request.url()).pathname);
+	});
+	await page.goto("/photo/");
+	await expect.poll(() => page.evaluate(() => window.probe.audio.readyState)).toBe(4);
+	expect(new Set(requests)).toEqual(new Set(["/audio/lone-star.mp3"]));
+	const wait = await page.evaluate(() => {
+		const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+		const file = performance.getEntriesByType("resource").find(({ name }) => name.endsWith(".mp3"));
+		return file && file.startTime - visit.loadEventStart;
+	});
+	expect(wait).toBeGreaterThanOrEqual(0);
+
+	requests.length = 0;
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+	});
+	await page.reload();
+	await page.waitForTimeout(500);
+	expect(requests).toEqual([]);
+	const player = page.getByRole("region", { name: "Player" });
+	await player.getByRole("button", { name: "Play", exact: true }).click();
+	await waitForSound(page);
+});
+
+test("a failure to load ahead is not shown, and Play tries again", async ({ page }) => {
+	await page.route(/\.mp3$/, (route) => route.abort());
+	await page.goto("/photo/");
+	await expect.poll(() => page.evaluate(() => window.probe.audio.error !== null)).toBe(true);
+	const player = page.getByRole("region", { name: "Player" });
+	await expect(player.getByText("This track could not be played.")).toBeHidden();
+
+	await page.unroute(/\.mp3$/);
+	await player.getByRole("button", { name: "Play", exact: true }).click();
+	await waitForSound(page);
+});
+
+test("the latest release replaces a saved track that is gone", async ({ page }) => {
+	await page.addInitScript(() => {
+		const queue = { source: ["gone/01-gone"], order: ["gone/01-gone"], index: 0, release: "gone" };
+		const state = { queue, position: 7, shuffle: false, repeat: "all" };
+		localStorage.setItem("player", JSON.stringify(state));
+	});
+	await page.goto("/photo/");
+	const player = page.getByRole("region", { name: "Player" });
+	await expect(player.locator("[data-title]")).toHaveText("Lone Star");
+	await expect(player.getByRole("button", { name: "Repeat: all" })).toBeVisible();
+	await expect(player.locator("[data-elapsed]")).toHaveText("0:00");
 });
 
 test("a release and the current queue can be shuffled", async ({ page }) => {
@@ -352,10 +408,6 @@ test("a release button starts its release while all music is shuffled", async ({
 });
 
 test("a reload keeps the track and the position, paused", async ({ page }) => {
-	const requests: string[] = [];
-	page.on("request", (request) => {
-		if (request.url().endsWith(".mp3")) requests.push(request.url());
-	});
 	await page.goto("/releases/harbor/");
 	await page.getByRole("button", { name: "Play Salt Wind" }).click();
 	await waitForSound(page);
@@ -365,13 +417,14 @@ test("a reload keeps the track and the position, paused", async ({ page }) => {
 	// The jump itself saves its place, so play on: only leaving the page saves the rest.
 	await expect.poll(() => playhead(page)).toBeGreaterThan(10.2);
 
-	requests.length = 0;
 	await page.reload();
 	await expect(player.getByText("Salt Wind")).toBeVisible();
 	await expect(player.getByText(/^0:1[01]$/)).toBeVisible();
 	await expect(player.getByRole("button", { name: "Repeat: all" })).toBeVisible();
 	expect(await paused(page)).toBe(true);
-	expect(requests).toEqual([]);
+	// Loading ahead must not lose the place.
+	await expect.poll(() => page.evaluate(() => window.probe.audio.readyState)).toBe(4);
+	expect(await playhead(page)).toBeGreaterThan(10);
 
 	await page.reload();
 	await player.getByRole("button", { name: "Play", exact: true }).click();
@@ -460,6 +513,38 @@ test("shuffle and repeat are kept without playing", async ({ page }) => {
 	);
 });
 
+test("the latest release is not saved as a choice with shuffle and repeat", async ({ page }) => {
+	await page.goto("/photo/");
+	const player = page.getByRole("region", { name: "Player" });
+	await player.getByRole("button", { name: "Repeat: off" }).click();
+	await page.reload();
+	await expect(player.getByRole("button", { name: "Repeat: all" })).toBeVisible();
+	expect(await saved(page)).toEqual({
+		track: undefined,
+		position: 0,
+		shuffle: false,
+		repeat: "all",
+	});
+});
+
+test("a tab where nothing was chosen keeps the choice of another one", async ({
+	page,
+	context,
+}) => {
+	await page.goto("/photo/");
+	const other = await context.newPage();
+	await other.goto("/releases/harbor/");
+	await other.getByRole("main").getByRole("button", { name: "Play Last Light" }).click();
+	await expect.poll(async () => (await saved(other)).track).toBe("harbor/06-last-light");
+	await other.close();
+
+	const player = page.getByRole("region", { name: "Player" });
+	await player.getByRole("button", { name: "Repeat: off" }).click();
+	await page.reload();
+	await expect(player.locator("[data-title]")).toHaveText("Last Light");
+	await expect(player.getByRole("button", { name: "Repeat: all" })).toBeVisible();
+});
+
 test("broken saved data does not break the player", async ({ page }) => {
 	const errors: Error[] = [];
 	page.on("pageerror", (error) => errors.push(error));
@@ -474,4 +559,5 @@ test("pages arrive as complete HTML", async ({ request }) => {
 	const html = await (await request.get("/releases/harbor/")).text();
 	expect(html).toContain("Old Pier");
 	expect(html).toContain("<title>Harbor – Spring Winds</title>");
+	expect(html).toContain("The boards remember\n  every step\n\nWave number 1\n");
 });

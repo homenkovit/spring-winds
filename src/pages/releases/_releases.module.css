@@ -1,0 +1,39 @@
+/* Wider screens keep the content under the menu, as the 1920px mockup does. */
+.releases {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	max-width: 1160px;
+	--song-weight: 500;
+}
+
+/* In lower windows the first songs would not fit on the screen under such covers. */
+@media (width >= 68.75rem) and (height >= 50rem) {
+	.releases {
+		--cover-size: 373px;
+	}
+}
+
+/* Looks like the button with the same words in the player's releases window. */
+.back {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: fit-content;
+	min-height: 2.75rem;
+	margin-bottom: 1rem;
+	font-size: 1.125rem;
+	text-decoration: none;
+}
+
+@media (hover: hover) {
+	.back:hover {
+		color: var(--violet);
+	}
+}
+
+/* Mostly in the space under the header, so that the first song stays on the screen. */
+@media (width >= 68.75rem) and (height < 50rem) {
+	.back {
+		margin-block: -2.25rem 0.5rem;
+	}
+}

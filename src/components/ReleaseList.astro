@@ -1,0 +1,36 @@
+---
+import type { CatalogRelease } from "../player/catalog";
+import type { Lyrics } from "../player/elements/ReleaseItem/markup";
+import { releaseList, releaseListHeader } from "../player/elements/ReleaseList/markup";
+
+interface Props {
+	releases: CatalogRelease[];
+	lyrics: Lyrics;
+}
+---
+
+<Fragment set:html={String(releaseListHeader())} />
+<Fragment set:html={String(releaseList(Astro.props.releases, Astro.props.lyrics))} />
+
+{/*
+	The module below may run after the first paint, and phones would see the list turn into tiles.
+	The same rules are in src/player/elements/ReleaseList/view.ts.
+*/}
+<script is:inline>
+	if (!customElements.get("release-list")) {
+		let view = null;
+		try {
+			view = localStorage.getItem("releases-view");
+		} catch {}
+		view ??= matchMedia("(width < 37.5rem)").matches ? "tiles" : "list";
+		document.querySelector("main release-list").dataset.view = view;
+		for (const button of document.querySelectorAll("main [data-show]")) {
+			button.setAttribute("aria-pressed", String(button.dataset.show === view));
+		}
+	}
+</script>
+
+<script>
+	import "../player/elements/ReleaseList/release-list";
+	import "./open-lyrics";
+</script>

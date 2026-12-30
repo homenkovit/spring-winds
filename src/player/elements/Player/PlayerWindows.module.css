@@ -1,7 +1,5 @@
 .window {
 	--window: #0e0017;
-	--round-button: white;
-	--round-button-icon: var(--dark);
 	--pill: white;
 	--pill-text: var(--dark);
 	--pill-hover: var(--accent);
@@ -10,6 +8,7 @@
 	--row-hover: var(--accent);
 	--detail: white;
 	--menu-room: var(--player-room);
+	--sticky-background: var(--window);
 	position: fixed;
 	inset: 0;
 	z-index: 2;
@@ -19,7 +18,7 @@
 	height: 100%;
 	max-height: none;
 	margin: 0;
-	padding: 4.5rem var(--page-gutter) calc(var(--player-room) + 2rem);
+	padding: 0 var(--page-gutter) calc(var(--player-room) + 2rem);
 	overflow: auto;
 	overscroll-behavior: contain;
 	scroll-padding-bottom: var(--player-room);
@@ -63,18 +62,6 @@
 	margin-inline: auto;
 }
 
-.header {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	margin-bottom: 1.5rem;
-}
-
-.header[hidden] {
-	display: none;
-}
-
 .backRow {
 	margin-bottom: 1rem;
 }
@@ -102,27 +89,6 @@
 	display: none;
 }
 
-.header h1 {
-	margin: 0 auto 0 0;
-}
-
-.shuffle {
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	padding: 0;
-	border: 0;
-	color: inherit;
-	background: none;
-}
-
-@media (hover: hover) {
-	.shuffle:hover {
-		color: var(--accent);
-	}
-}
-
 .text {
 	max-width: 29rem;
 	margin-inline: auto;
@@ -143,11 +109,12 @@
 @media (width < 68.75rem) {
 	.window {
 		--window: var(--panel);
+		/* The strip that closes the window. */
+		--sticky-top: 56px;
 		inset: 8px 0 0;
 		height: calc(100% - 8px);
-		padding-top: 0;
 		border-radius: 20px 20px 0 0;
-		scroll-padding-top: 64px;
+		scroll-padding-top: calc(var(--sticky-top) + 8px);
 	}
 
 	.close {
@@ -156,8 +123,8 @@
 		inset: 0 auto auto;
 		z-index: 2;
 		width: calc(100% + 2 * var(--page-gutter));
-		height: 56px;
-		margin: 0 calc(-1 * var(--page-gutter)) calc(4.5rem - 64px);
+		height: var(--sticky-top);
+		margin: 0 calc(-1 * var(--page-gutter)) calc(4.5rem - 8px - var(--sticky-top));
 		padding-bottom: 4px;
 		border-radius: 20px 20px 0 0;
 	}
@@ -184,7 +151,19 @@
 
 @media (width >= 68.75rem) {
 	.window {
-		padding-top: 5rem;
+		--sticky-top: 5rem;
+		scroll-padding-top: var(--sticky-top);
+	}
+
+	/* Not padding: the lyrics would show in it, above the stuck row. */
+	.window::before {
+		content: "";
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		display: block;
+		height: var(--sticky-top);
+		background: var(--window);
 	}
 
 	.close {

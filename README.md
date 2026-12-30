@@ -1,6 +1,6 @@
 # Spring Winds
 
-The band's website. The header, base styles and player follow the mockups; the pages are not designed yet, and test tones stand in for the music.
+The band's website. The header, the player, the home page and the releases follow the mockups; the photo page is not designed yet, and test tones stand in for the music.
 
 Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
 
@@ -63,7 +63,7 @@ Second line
 
 ### Add news
 
-A Markdown file in `src/content/news` with a `date`. The text goes below the second `---`.
+A Markdown file in `src/content/news` with a `date`. The text goes below the second `---` and may not be empty. The home page shows news and releases together, newest first. Links to other sites open in a new tab by themselves.
 
 ### Add a photo album
 
@@ -85,7 +85,7 @@ The icons in the header come from `src/data/platforms.ts`. A platform without an
 - `src/player/saved.ts`: the track, position and queue in `localStorage`, so that a reload goes on from there.
 - `src/player/catalog.ts`: what the player knows about the music. `src/components/Player.astro` puts it into every page as JSON, built from the content files by `src/data/releases.ts`, and hands it over with `setReleases`.
 - `src/player/README.md`: what the player expects from the site around it, CSS variables included.
-- `src/player/elements/`: the blocks. Each has its markup as a function from data (`markup.ts`), its styles and its custom element. They work inside the player and on pages, and all control the same player: `<play-button>`, `<shuffle-button>`, `<download-button>`, `<release-item>`, `<release-list>` with `<release-view-switch>` for the list and tiles, and the bar itself, `<site-player>`.
+- `src/player/elements/`: the blocks. Each has its markup as a function from data (`markup.ts`), its styles and its custom element. They work inside the player and on pages, and all control the same player: `<play-button>`, `<shuffle-button>`, `<download-button>`, `<lyrics-button>`, `<release-item>`, `<release-list>` with `<release-view-switch>` for the list and tiles, and the bar itself, `<site-player>`.
 - `src/components/*.astro`: thin wrappers that put a block into a page as ready HTML at build time. The player's windows draw their releases in the browser with the same functions.
 - `src/player/elements/Player/view.ts`: what the visitor sees: the page, the song's own screen, the releases or the lyrics. One store holds it. The page behind it is `inert`, while the bar goes on working.
 - Lyrics are loaded on demand, each song from its own text file, so that pages do not repeat the text of every song.

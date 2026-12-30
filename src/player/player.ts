@@ -2,6 +2,7 @@ import { $releases, type CatalogRelease, findRelease, findTrack, setCatalog } fr
 import { createQueue, keepTracks, type Queue, setShuffled, stepBack } from "./queue.ts";
 import { readSaved, save } from "./saved.ts";
 import {
+	$active,
 	$nextQueue,
 	$queue,
 	$repeat,
@@ -17,11 +18,21 @@ import {
 // This element is never added to the page. The router replaces the document's contents on
 // navigation, and this is what keeps the sound out of its reach.
 const audio = new Audio();
-// Files are asked for only when they play: a restored track must not cost a request on every visit.
+// The page comes first. Then the chosen track loads ahead, so that music starts without a wait.
 audio.preload = "none";
+if (document.readyState === "complete") loadAhead();
+else window.addEventListener("load", loadAhead, { once: true });
+
+function loadAhead() {
+	// Only Chromium tells about it, and TypeScript does not know it.
+	const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+	if (!connection?.saveData) audio.preload = "auto";
+}
 
 const RESTART_THRESHOLD = 3;
 let hasNewerStateToSave = false;
+/** The latest release is in the player only because the visitor has not chosen anything yet. */
+let nothingChosen = false;
 const NEXT_REPEAT: Record<Repeat, Repeat> = { off: "all", all: "one", one: "off" };
 
 let restored = false;
@@ -53,10 +64,8 @@ export function shuffleAll() {
 }
 
 export function togglePlay() {
-	if (!$queue.get()) {
-		const latest = $releases.get().at(0);
-		if (latest) playRelease(latest.slug);
-	} else if (audio.paused || audio.error) {
+	if (!$queue.get()) return;
+	if (audio.paused || audio.error) {
 		resume();
 	} else {
 		audio.pause();
@@ -83,6 +92,7 @@ export function previous() {
 }
 
 export function seek(seconds: number) {
+	nothingChosen = false;
 	hasNewerStateToSave = true;
 	audio.currentTime = seconds;
 	syncTime();
@@ -125,8 +135,11 @@ function load(queue: Queue, position: number): boolean {
 
 function resume() {
 	const track = $track.get();
-	if (audio.error && track) {
-		// A failed element never asks for its file again by itself, so load it anew.
+	// Safari on iPhone loads only the metadata ahead, and a jump made before the sound is there never
+	// ends. The saved position is such a jump.
+	const stuck = audio.seeking && audio.readyState === HTMLMediaElement.HAVE_METADATA;
+	// A failed element never asks for its file again by itself either.
+	if (track && (audio.error || stuck)) {
 		const position = audio.currentTime;
 		audio.src = track.src;
 		audio.currentTime = position;
@@ -135,6 +148,7 @@ function resume() {
 }
 
 function play() {
+	nothingChosen = false;
 	hasNewerStateToSave = true;
 	$status.set("loading");
 	audio.play().catch((error: DOMException) => {
@@ -165,7 +179,10 @@ audio.addEventListener("waiting", () => {
 audio.addEventListener("pause", () => {
 	if (audio.paused && !audio.ended) $status.set("paused");
 });
-audio.addEventListener("error", () => $status.set("error"));
+audio.addEventListener("error", () => {
+	// When loading ahead fails, nobody has asked for music yet. Play tries again.
+	if ($active.get()) $status.set("error");
+});
 audio.addEventListener("ended", () => {
 	if ($repeat.get() === "one") {
 		seek(0);
@@ -181,20 +198,30 @@ audio.addEventListener("ended", () => {
 
 function restore() {
 	const saved = readSaved();
-	const queue = saved && keepTracks(saved.queue, (id) => findTrack(id) !== undefined);
-	if (!saved || !queue) return;
+	if (saved) {
+		$shuffle.set(saved.shuffle);
+		$repeat.set(saved.repeat);
+	}
+	const queue = saved?.queue && keepTracks(saved.queue, (id) => findTrack(id) !== undefined);
+	if (queue ? load(queue, saved.position) : loadLatestRelease()) $status.set("paused");
+}
 
-	$shuffle.set(saved.shuffle);
-	$repeat.set(saved.repeat);
-	if (load(queue, saved.position)) $status.set("paused");
+function loadLatestRelease(): boolean {
+	const latest = $releases.get().at(0);
+	if (!latest) return false;
+	nothingChosen = true;
+	const startId = latest.tracks[0].id;
+	return load(releaseQueue(latest, { startId, shuffled: $shuffle.get() }), 0);
 }
 
 function remember() {
 	const queue = $queue.get();
 	if (!queue || !hasNewerStateToSave) return;
+	// Another tab may have saved a choice.
+	const chosen = nothingChosen ? readSaved() : { queue, position: audio.currentTime };
 	save({
-		queue,
-		position: audio.currentTime,
+		queue: chosen?.queue,
+		position: chosen?.position ?? 0,
 		shuffle: $shuffle.get(),
 		repeat: $repeat.get(),
 	});

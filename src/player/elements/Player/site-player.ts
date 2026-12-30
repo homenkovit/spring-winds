@@ -147,10 +147,17 @@ class SitePlayer extends ConnectedElement {
 			now.focus();
 		};
 
-		const showReleases = (only?: string) => {
-			// Focus returns here when the window closes. "Open releases" will be hidden by then.
+		// Focus returns here when a window closes. The button that opened it will be hidden by then.
+		const keepFocus = () => {
 			if (compact.matches) now.focus();
+		};
+		const showReleases = (only?: string) => {
+			keepFocus();
 			toggleReleases(only);
+		};
+		const showLyrics = () => {
+			keepFocus();
+			toggleLyrics();
 		};
 
 		this.on(now, "click", () =>
@@ -176,7 +183,7 @@ class SitePlayer extends ConnectedElement {
 		});
 		for (const handle of [collapse, this.find("[data-cover-area]")]) this.onAll(handle, pull);
 		this.on(openReleases, "click", () => changeView(() => showReleases()));
-		this.on(openLyrics, "click", () => changeView(toggleLyrics));
+		this.on(openLyrics, "click", () => changeView(showLyrics));
 		this.on(compact, "change", () => {
 			if ($view.get().name === "song") closeView();
 		});

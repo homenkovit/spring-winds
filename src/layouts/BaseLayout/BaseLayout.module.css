@@ -1,8 +1,6 @@
 /* The mockups are 375, 834, 1440, 1920 and 2560 px wide. The layout changes in between. */
 .page {
 	--page-gutter: 16px;
-	/* The part of the header that stays on the screen on phones. */
-	--header-stuck: 8.375rem;
 	/* The bar, as tall as its text makes it. */
 	--player-room: calc(28px + max(8px, env(safe-area-inset-bottom)) + max(68px, 2.8rem) + 1.1rem);
 	scroll-padding-block: var(--header-stuck) var(--player-room);
@@ -20,12 +18,13 @@
 	--space: 2.5rem;
 	padding: var(--space) var(--page-gutter) calc(var(--space) + var(--player-room));
 	background: var(--light);
+	--sticky-top: var(--header-stuck);
+	--sticky-background: var(--light);
 }
 
 @media (width >= 37.5rem) {
 	.page {
 		--page-gutter: 40px;
-		--header-stuck: 0rem;
 	}
 }
 

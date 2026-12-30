@@ -2,6 +2,8 @@ title: Sway
 kind: EP
 date: "2019-01-01" # PLACEHOLDER: only the year comes from the mockups
 cover: ./cover.jpg
+spotify: https://open.spotify.com/ # PLACEHOLDER: not the release itself
+appleMusic: https://music.apple.com/ # PLACEHOLDER: not the release itself
 # PLACEHOLDER: archives without music
 archives:
   mp3: /audio/test/archive-mp3.zip

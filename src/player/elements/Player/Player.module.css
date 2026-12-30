@@ -26,8 +26,8 @@
 	visibility: hidden;
 }
 
-/* A sheet that a finger pulls down shows the page it leads to. The lyrics lead to the song. */
-:has(> .player [data-pulled]:not([data-window="lyrics"])) > [inert] {
+/* A sheet that a finger pulls down shows the page it leads to. */
+:has(> .player [data-pulled]) > [inert] {
 	visibility: visible;
 }
 

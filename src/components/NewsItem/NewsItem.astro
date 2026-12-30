@@ -1,0 +1,21 @@
+---
+import { type CollectionEntry, render } from "astro:content";
+import NewTabLinks from "../NewTabLinks.astro";
+import styles from "./NewsItem.module.css";
+
+interface Props {
+	item: CollectionEntry<"news">;
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+const date = new Date(item.data.date).toLocaleDateString("en-US", {
+	dateStyle: "long",
+	timeZone: "UTC",
+});
+---
+
+<article class={styles.item}>
+	<NewTabLinks><Content /></NewTabLinks>
+	<time class={styles.date} datetime={item.data.date}>{date}</time>
+</article>

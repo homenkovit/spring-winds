@@ -5,7 +5,8 @@ import type { Repeat } from "./store.ts";
 const KEY = "player";
 
 export interface Saved {
-	queue: Queue;
+	/** Absent until the visitor chooses some music. */
+	queue?: Queue;
 	position: number;
 	shuffle: boolean;
 	repeat: Repeat;
@@ -31,10 +32,12 @@ export function readSaved(): Saved | null {
 /** An older version of the site may have written something else. */
 function isSaved(value: unknown): value is Saved {
 	const saved = value as Partial<Saved> | null;
+	if (!saved) return false;
+	const { queue } = saved;
+	const isQueue =
+		Array.isArray(queue?.source) && Array.isArray(queue.order) && Number.isInteger(queue.index);
 	return (
-		Array.isArray(saved?.queue?.source) &&
-		Array.isArray(saved.queue.order) &&
-		Number.isInteger(saved.queue.index) &&
+		(queue === undefined || isQueue) &&
 		Number.isFinite(saved.position) &&
 		typeof saved.shuffle === "boolean" &&
 		["off", "all", "one"].includes(saved.repeat ?? "")

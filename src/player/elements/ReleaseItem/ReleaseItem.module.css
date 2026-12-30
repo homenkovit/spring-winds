@@ -4,6 +4,8 @@
  */
 .item {
 	position: relative;
+	/* Its layers stay under the header and the player. */
+	isolation: isolate;
 	--line: color-mix(in srgb, currentColor 40%, transparent);
 	--quiet: color-mix(in srgb, currentColor 68%, transparent);
 	--current: var(--highlight, var(--violet));
@@ -29,9 +31,6 @@
 }
 
 .play {
-	--round-button: white;
-	--round-button-hover: white;
-	--round-button-icon: var(--dark);
 	--round-button-size: 72px;
 	position: absolute;
 	inset: 0;
@@ -77,6 +76,9 @@
 .title {
 	margin: 0;
 	font-size: 1.625rem;
+	font-weight: 700;
+	letter-spacing: normal;
+	text-transform: none;
 }
 
 .title a {
@@ -199,6 +201,7 @@
 	padding: 0.5rem 0;
 	border: 0;
 	font-size: 1.125rem;
+	font-weight: var(--song-weight, 400);
 	text-align: start;
 	color: inherit;
 	background: none;
@@ -212,6 +215,35 @@
 
 [data-current] > .trackButton {
 	color: var(--current);
+}
+
+/*
+ * The open lyrics scroll under the row, so that they can be closed at any point. In low windows, like
+ * a phone on its side, the row would leave no room for them.
+ */
+@media (height >= 34rem) {
+	.track:has([aria-expanded="true"]) {
+		position: sticky;
+		top: var(--sticky-top, 0px);
+		z-index: 1;
+		background: var(--sticky-background);
+	}
+}
+
+.icon[aria-expanded="true"] {
+	color: var(--current);
+}
+
+.lyrics {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	font-size: 1.125rem;
+	line-height: 1.5;
+}
+
+/* Padding would take room while the text is hidden: "until-found" keeps its box. */
+.lyrics:not([hidden]) {
+	padding: 1.25rem 0 2.5rem calc(1.75rem + 12px);
 }
 
 .number {
@@ -268,7 +300,7 @@
 	color: var(--detail, var(--current));
 }
 
-/* A release opened in the player: on a phone a large cover would hide its songs. */
+/* A release on its own, in the player or on its page: on a phone a large cover would hide its songs. */
 @media (width < 37.5rem) {
 	[data-view="alone"] .head {
 		grid-template: auto auto auto 1fr / 132px minmax(0, 1fr);
@@ -304,7 +336,7 @@
 
 @media (width >= 37.5rem) {
 	.head {
-		grid-template-columns: 274px 1fr;
+		grid-template-columns: var(--cover-size, 274px) 1fr;
 		gap: 20px;
 	}
 
@@ -328,6 +360,10 @@
 
 	.track download-button {
 		margin-inline-end: 0;
+	}
+
+	.lyrics:not([hidden]) {
+		padding-inline: calc(14px + 1.75rem + 12px) 20px;
 	}
 
 	.trackButton {

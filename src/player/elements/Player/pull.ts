@@ -36,17 +36,18 @@ export function pullToClose({ sheet, canPull, close }: Pull) {
 			putBack();
 			state = "idle";
 		};
+		const released = { pulled: true };
 		if (closing) {
 			changeView(() => {
 				// It may have been closed in another way in the meantime.
 				if (canPull()) close();
 				letGo();
-			});
+			}, released);
 		} else {
 			animated(() => {
 				letGo();
 				return "up";
-			});
+			}, released);
 		}
 	};
 

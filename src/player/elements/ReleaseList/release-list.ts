@@ -1,6 +1,7 @@
 import { ConnectedElement } from "../connected-element";
 import { animated } from "../motion";
 import "../ReleaseItem/release-item";
+import "../ShuffleButton/shuffle-button";
 import { $releasesView, chooseView, type ReleasesView } from "./view";
 
 class ReleaseList extends ConnectedElement {

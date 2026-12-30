@@ -1,21 +1,18 @@
-import { html, type Markup } from "../html";
+import { html } from "../html";
+import { icon } from "../Icon/markup";
 
-export interface ShuffleButtonOptions {
+interface ShuffleButtonOptions {
 	releaseSlug?: string;
 	label: string;
-	class?: string;
-	icon?: Markup;
+	class: string;
 }
 
 export const shuffleButton = ({
 	releaseSlug,
 	label,
-	class: className = "",
-	icon,
+	class: className,
 }: ShuffleButtonOptions) => html`
 	<shuffle-button ${releaseSlug !== undefined && html`data-release="${releaseSlug}"`}>
-		<button class="${className}" type="button" ${icon !== undefined && html`aria-label="${label}"`}>
-			${icon ?? label}
-		</button>
+		<button class="${className}" type="button" aria-label="${label}">${icon("shuffle")}</button>
 	</shuffle-button>
 `;

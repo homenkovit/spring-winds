@@ -1,3 +1,38 @@
+/* --header-stuck is the part of the header that stays on the screen, --header-height is all of it. */
+:root {
+	--header-stuck: 8.375rem;
+	--header-height: calc(84px + var(--header-stuck));
+}
+
+@media (width >= 37.5rem) {
+	:root {
+		/* The title and the menu with the space around them. */
+		--header-stuck: calc(63px + 6.25rem);
+		--header-height: 295px;
+	}
+}
+
+@media (width >= 120rem) {
+	:root {
+		--header-height: 387px;
+	}
+}
+
+/* Laptops, where the full header and the player would leave less than half of the window. */
+@media (width >= 37.5rem) and (height < 50rem) {
+	:root {
+		/* Only the menu. */
+		--header-stuck: calc(24px + 2.95rem);
+		--header-height: max(200px, 6.25rem + 70px);
+	}
+}
+
+@media (height < 34rem) {
+	:root {
+		--header-stuck: 0rem;
+	}
+}
+
 .header {
 	position: relative;
 	z-index: 1;
@@ -68,20 +103,21 @@
 }
 
 /*
- * On phones the top row, 84px with its padding, scrolls away, and the title with the menu stays.
- * With large text it all scrolls away, or little room would be left for the page.
+ * The top of the header scrolls away, and its last --header-stuck stay: the title with the menu, or
+ * only the menu in the low windows of laptops. In still lower ones, also with large text, it all
+ * scrolls away, or little room would be left for the page.
  */
-@media (width < 37.5rem) and (height >= 34rem) {
+@media (height >= 34rem) {
 	.header {
 		position: sticky;
-		top: -84px;
+		top: calc(var(--header-stuck) - var(--header-height));
 	}
 }
 
 @media (width >= 37.5rem) {
 	.content {
 		grid-template-rows: auto 1fr auto;
-		min-height: 295px;
+		min-height: var(--header-height);
 		padding-block: 20px 18px;
 	}
 
@@ -113,16 +149,35 @@
 	}
 }
 
-@media (width >= 120rem) {
-	.content {
-		min-height: 387px;
+/* The title moves down inside the header to the menu while the header scrolls away. */
+@media (width >= 37.5rem) and (height >= 50rem) {
+	.title {
+		position: sticky;
+		top: 20px;
 	}
 }
 
-/* Laptops, where the full header and the player would leave less than half of the window. */
-@media (width >= 37.5rem) and (height < 50rem) {
+/* So do the links, where all four fit next to the title. */
+@media (width >= 43rem) and (height >= 50rem) {
+	.platforms {
+		position: sticky;
+		top: 20px;
+		display: grid;
+		align-content: center;
+		align-self: start;
+		/* As tall as the title, to be in one line with it. */
+		height: 3.3rem;
+	}
+}
+
+/* Here the links have a row of their own, and must be able to leave it. */
+@media (43rem <= width < 68.75rem) and (height >= 50rem) {
 	.content {
-		min-height: 200px;
+		grid-template-rows: 32px 1fr auto;
+	}
+
+	.platforms {
+		grid-row: 1 / 3;
 	}
 }
 

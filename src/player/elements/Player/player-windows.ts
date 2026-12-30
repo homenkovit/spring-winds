@@ -1,4 +1,5 @@
 import { $releases, findRelease } from "../../catalog";
+import { LYRICS_FAILED, loadLyrics } from "../../lyrics";
 import { $track } from "../../store";
 import { ConnectedElement } from "../connected-element";
 import { releaseItem } from "../ReleaseItem/markup";
@@ -13,7 +14,9 @@ import { $view, changeView, closeView, compact, openWindow, type PlayerWindow } 
  * them instead.
  */
 class PlayerWindows extends ConnectedElement {
-	#listScrollTop: number | undefined;
+	/** Where the opened release was on the screen. Its scroll position would not do: the list comes
+	 * back with its lyrics closed. */
+	#placeInList: number | undefined;
 
 	protected connect() {
 		for (const name of ["releases", "lyrics"] as const) {
@@ -58,7 +61,7 @@ class PlayerWindows extends ConnectedElement {
 
 		event.preventDefault();
 		changeView(() => {
-			this.#listScrollTop = this.#dialog("releases").scrollTop;
+			this.#placeInList = link?.getBoundingClientRect().top;
 			$view.set({ name: "releases", only: slug });
 			this.find("[data-back]").focus();
 		});
@@ -67,15 +70,17 @@ class PlayerWindows extends ConnectedElement {
 	#backToList() {
 		const view = $view.get();
 		const slug = view.name === "releases" ? view.only : undefined;
-		const top = this.#listScrollTop;
+		const place = this.#placeInList;
 		$view.set({ name: "releases" });
-		const from = top === undefined ? "release-item" : `release-item[data-release="${slug}"]`;
-		this.find(`${from} [data-release-link]`).focus({ preventScroll: true });
-		this.#dialog("releases").scrollTop = top ?? 0;
+		const from = place === undefined ? "release-item" : `release-item[data-release="${slug}"]`;
+		const link = this.find(`${from} [data-release-link]`);
+		link.focus({ preventScroll: true });
+		if (place === undefined) return;
+		this.#dialog("releases").scrollTop += link.getBoundingClientRect().top - place;
 	}
 
 	#render(open: PlayerWindow | null) {
-		if (open?.name !== "releases" || !open.only) this.#listScrollTop = undefined;
+		if (open?.name !== "releases" || !open.only) this.#placeInList = undefined;
 		for (const name of ["releases", "lyrics"] as const) {
 			if (open?.name !== name) this.#dialog(name).close();
 		}
@@ -93,12 +98,15 @@ class PlayerWindows extends ConnectedElement {
 		const chosen = findRelease(only);
 		this.find("[data-releases-header]").hidden = chosen !== undefined;
 		this.find("[data-back-row]").hidden = chosen === undefined;
-		const cameFromList = this.#listScrollTop !== undefined;
+		const cameFromList = this.#placeInList !== undefined;
 		this.find("[data-back]").toggleAttribute("data-to-list", cameFromList);
 		this.find("[data-back-label]").textContent = cameFromList
 			? "Back to releases"
 			: "Open releases";
-		const contents = chosen ? releaseItem(chosen, { alone: true }) : releaseList($releases.get());
+		const lyrics = "on demand";
+		const contents = chosen
+			? releaseItem(chosen, { view: "alone", lyrics })
+			: releaseList($releases.get(), lyrics);
 		this.find("[data-releases]").innerHTML = String(contents);
 	}
 
@@ -112,16 +120,10 @@ class PlayerWindows extends ConnectedElement {
 			return;
 		}
 
-		let lyrics: string | undefined;
-		try {
-			const response = await fetch(track.lyricsUrl);
-			if (response.ok) lyrics = await response.text();
-		} catch {
-			// Told to the visitor below.
-		}
+		const lyrics = await loadLyrics(track.lyricsUrl);
 		// The next song may have started in the meantime.
 		if ($track.get()?.id !== track.id) return;
-		text.textContent = lyrics ?? "The lyrics could not be loaded.";
+		text.textContent = lyrics ?? LYRICS_FAILED;
 	}
 }
 

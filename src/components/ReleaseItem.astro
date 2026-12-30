@@ -1,0 +1,17 @@
+---
+import type { CatalogRelease } from "../player/catalog";
+import { type ReleaseItemOptions, releaseItem } from "../player/elements/ReleaseItem/markup";
+
+interface Props extends ReleaseItemOptions {
+	release: CatalogRelease;
+}
+
+const { release, ...options } = Astro.props;
+---
+
+<Fragment set:html={String(releaseItem(release, options))} />
+
+<script>
+	import "../player/elements/ReleaseItem/release-item";
+	import "./open-lyrics";
+</script>

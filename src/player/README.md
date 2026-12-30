@@ -2,7 +2,7 @@
 
 A part of its own: it knows nothing about the site around it. Why: [ADR 5](../../docs/adr/0005-player-apart-from-the-site.md). This is what it expects from the site.
 
-- **Music.** Call `setReleases` from `player.ts` with the releases, newest first, on the first page and after each navigation. The types are in `catalog.ts`.
+- **Music.** Call `setReleases` from `player.ts` with the releases, newest first, on the first page and after each navigation. The first one is in the player, paused, until the visitor chooses something else. The chosen track starts loading after the page has loaded, unless the browser reports that data is being saved. The types are in `catalog.ts`.
 - **Markup.** `<site-player>` with `playerClass` and `playerContents()` from `elements/Player/markup.ts`, kept between pages. Its neighbours in the parent element are the page: they become `inert` while the player covers them.
 - **Scripts.** `elements/Player/site-player.ts` and `elements/Player/player-windows.ts`, and for a block on a page the script next to its `markup.ts`.
 - **Base styles.** `src/styles/global.css` resets buttons, headings, links and `[hidden]`, and the blocks build on that.
@@ -17,8 +17,9 @@ The site has to set these on `:root`. They have no defaults.
 | `--light` | Text on dark buttons in a release |
 | `--accent` | Hover, focus, and what is switched on |
 | `--violet` | The current song on a light background, and pressed links |
-| `--grey` | The mark behind the chosen view, list or tiles |
 | `--page-gutter` | The side margin of the page |
 | `--player-room` | The height of the bar, which windows keep free at the bottom |
 
-A page may set these around a release or a button to fit its background: `--highlight`, `--row-hover`, `--detail`, `--pill`, `--pill-text`, `--pill-hover`, `--pill-hover-text`, `--round-button`, `--round-button-hover`, `--round-button-icon`, `--round-button-size` and `--menu-room`.
+What shows lyrics under their songs sets `--sticky-background`, the color under the row of an open song, and `--sticky-top`, the height of what is stuck to the top of the screen, if anything is.
+
+A page may set these around a release or a button to fit its background: `--highlight`, `--row-hover`, `--detail`, `--pill`, `--pill-text`, `--pill-hover`, `--pill-hover-text`, `--menu-room`, `--cover-size` (in the list) and `--song-weight`.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assembleReleases, checkContentFiles, cleanLyrics } from "./assemble.ts";
+import { assembleNews, assembleReleases, checkContentFiles, cleanLyrics } from "./assemble.ts";
 
 const cover = { src: "/cover.jpg", width: 512, height: 512, format: "jpg" };
 const release = (id: string, date: string, image = cover) => ({
@@ -75,4 +75,17 @@ test("rejects files the collections would skip", () => {
 test("lyrics keep their spaces and empty lines", () => {
 	assert.equal(cleanLyrics("\n\n  One\n\tTwo\r\n\n\nThree  \n\n"), "  One\n\tTwo\n\n\nThree");
 	assert.equal(cleanLyrics("\n"), "");
+});
+
+test("news go newest first and must have a text", () => {
+	const item = (id: string, date: string, body = "Text") => ({ id, body, data: { date } });
+	const news = [item("old", "2019-01-01"), item("new", "2020-01-01")];
+	assert.deepEqual(
+		assembleNews(news).map(({ id }) => id),
+		["new", "old"],
+	);
+	assert.throws(
+		() => assembleNews([...news, item("empty", "2021-01-01", "\n \n")]),
+		/"empty" has no text/,
+	);
 });
