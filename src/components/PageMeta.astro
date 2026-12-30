@@ -1,0 +1,53 @@
+---
+import { band } from "../data/band";
+import { defaultPreviewImage, type PreviewImage } from "../data/preview-image";
+import { scriptJson } from "../data/script-json";
+import { SCHEMA } from "../data/structured-data";
+
+export interface Props {
+	/** Without the name of the band. The home page has only that. */
+	title?: string;
+	description: string;
+	/** For the preview of a link to the page. */
+	image?: PreviewImage;
+	/** Things described in the words of schema.org. */
+	structuredData?: object[];
+	/** Only for pages that search engines must not show. */
+	unlisted?: boolean;
+}
+
+const { description, structuredData, unlisted } = Astro.props;
+const title = Astro.props.title ? `${Astro.props.title} – ${band.name}` : band.name;
+const image = Astro.props.image ?? (await defaultPreviewImage());
+const absolute = (path: string) => new URL(path, Astro.site).href;
+---
+
+<title>{title}</title>
+<meta name="description" content={description}>
+{unlisted ? (
+	<meta name="robots" content="noindex">
+) : (
+	<Fragment>
+		<link rel="canonical" href={absolute(Astro.url.pathname)}>
+		<meta property="og:type" content="website">
+		<meta property="og:site_name" content={band.name}>
+		<meta property="og:url" content={absolute(Astro.url.pathname)}>
+		<meta property="og:title" content={title}>
+		<meta property="og:description" content={description}>
+		<meta property="og:image" content={absolute(image.src)}>
+		<meta property="og:image:width" content={String(image.width)}>
+		<meta property="og:image:height" content={String(image.height)}>
+		<meta property="og:image:alt" content={image.alt}>
+		<meta
+			name="twitter:card"
+			content={image.width > image.height ? "summary_large_image" : "summary"}
+		>
+	</Fragment>
+)}
+{structuredData && (
+	<script
+		type="application/ld+json"
+		is:inline
+		set:html={scriptJson({ "@context": SCHEMA, "@graph": structuredData })}
+	/>
+)}

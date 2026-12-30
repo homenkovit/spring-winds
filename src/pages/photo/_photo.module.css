@@ -55,7 +55,7 @@
 	}
 
 	.photographer a:hover {
-		color: var(--violet);
+		color: var(--violet-dark);
 	}
 }
 

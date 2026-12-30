@@ -47,7 +47,7 @@ archives: # ZIP files with all the songs. Not needed for a release with one song
   flac: /audio/test/archive-flac.zip
 ```
 
-A track. Its file name starts with its number and has only Latin letters, digits, `.`, `_` and `-`. Below the second `---` go the lyrics as plain text. Spaces and empty lines are shown as written. Leave it empty if there are none. `duration` is in seconds. `audio` is a file in `public`, spelled in the same letter case, with only Latin letters, digits, `.`, `_` and `-` in its name. `flac` is optional and only for downloads.
+A track. Its file name starts with its number and has only Latin letters, digits, `.`, `_` and `-`. Below the second `---` go the lyrics as plain text. Spaces and empty lines are shown as written. Leave it empty if there are none. `duration` is in seconds. `audio` is a file in `public`, spelled in the same letter case, with only Latin letters, digits, `.`, `_` and `-` in its name. `flac` is optional and only for downloads. `language` is for lyrics that are not in English, such as `language: ru`, so that screen readers read them in the right voice.
 
 ```md
 ---
@@ -68,6 +68,12 @@ A Markdown file in `src/content/news` with a `date`. The text goes below the sec
 ### Add a photo album
 
 A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`, `place`, `date`, `photographer` if known, with a `name` and a `url`, and `photos`, a list where each photo has `image` and `alt`, its description for people who cannot see it. The name of the folder and of each file become the address, as in `/photo/my-album/#stage`, so renaming one breaks links to it.
+
+### About the band
+
+`src/data/band.ts` holds the name, the description, the city, the year and the band's pages on other sites, for search engines. The picture that messengers show with a link is the cover of a release or the first photo of an album; for other pages it is chosen in `src/data/preview-image.ts`. The icon of the site is `public/icon.png`.
+
+A new kind of page has to be added to `src/pages/sitemap.xml.ts`. The browser tests find a page that is missing there.
 
 ### Links to other platforms
 

@@ -31,6 +31,7 @@ export const playerContents = () => html`
 						<span data-release></span> <span class="${styles.kind}" data-kind></span>
 					</span>
 					<span class="${styles.track}" data-title>Nothing is playing</span>
+					<span class="${styles.action}" data-now-action></span>
 				</span>
 			</button>
 			<button class="${styles.releases}" type="button" data-open-releases aria-expanded="false">

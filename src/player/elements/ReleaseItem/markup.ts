@@ -132,6 +132,7 @@ const trackItem = (
 				songLyrics({
 					from: lyrics === "on demand" ? { url: lyricsUrl } : { text: lyrics[track.id] },
 					open: alwaysOpen,
+					language: track.language,
 					class: styles.lyrics,
 				})
 			}

@@ -13,6 +13,28 @@
 	min-height: 100svh;
 }
 
+.skip {
+	position: fixed;
+	z-index: 2;
+	top: 8px;
+	left: var(--page-gutter);
+	padding: 0.6rem 16px;
+	border-radius: 4px;
+	font-size: 1.125rem;
+	color: var(--dark);
+	background: var(--accent);
+}
+
+.skip:not(:focus) {
+	clip-path: inset(50%);
+	pointer-events: none;
+}
+
+.skip:focus-visible {
+	outline: 2px solid white;
+	outline-offset: 2px;
+}
+
 .main {
 	flex: 1 0 auto;
 	--space: 2.5rem;
@@ -20,6 +42,11 @@
 	background: var(--light);
 	--sticky-top: var(--header-stuck);
 	--sticky-background: var(--light);
+}
+
+/* "Skip to content" leads here: an outline around the whole page would tell nothing. */
+.main:focus {
+	outline: none;
 }
 
 @media (width >= 37.5rem) {

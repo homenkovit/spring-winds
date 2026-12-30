@@ -1,25 +1,36 @@
 ---
 import BackLink from "../../components/BackLink/BackLink.astro";
 import ReleaseItem from "../../components/ReleaseItem.astro";
-import { catalog, lyrics } from "../../data/releases";
+import { band } from "../../data/band";
+import { previewImage } from "../../data/preview-image";
+import { catalogRelease, lyrics, releases } from "../../data/releases";
+import { releaseData } from "../../data/structured-data";
 import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
-import type { CatalogRelease } from "../../player/catalog";
 import styles from "./_releases.module.css";
 
 export function getStaticPaths() {
-	return catalog.map((release) => ({ params: { slug: release.slug }, props: { release } }));
+	return releases.map((source) => ({ params: { slug: source.slug }, props: { source } }));
 }
 
 interface Props {
-	release: CatalogRelease;
+	source: (typeof releases)[number];
 }
 
-const { release } = Astro.props;
+const { source } = Astro.props;
+const release = catalogRelease(source);
+const image = await previewImage(source.cover, `Cover of ${release.title}`);
 ---
 
 <BaseLayout
-	title={`${release.title} – Spring Winds`}
+	title={release.title}
 	description={`${release.title}, ${release.kind} by Spring Winds: listen and download.`}
+	{image}
+	structuredData={releaseData(source, band, {
+		page: release.url,
+		links: release.links.map(({ href }) => href),
+		image: image.src,
+		site: String(Astro.site),
+	})}
 >
 	<BackLink href="/releases/">Back to releases</BackLink>
 	<div class={styles.releases}><ReleaseItem {release} {lyrics} view="alone" ownPage eager /></div>

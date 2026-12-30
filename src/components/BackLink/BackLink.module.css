@@ -11,7 +11,7 @@
 
 @media (hover: hover) {
 	.back:hover {
-		color: var(--violet);
+		color: var(--violet-dark);
 	}
 }
 

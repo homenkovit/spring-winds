@@ -1,0 +1,88 @@
+---
+import { narrowPhoto, widePhoto } from "../components/Header/photos";
+import { catalog } from "../data/releases";
+import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
+import { playButton } from "../player/elements/PlayButton/markup";
+import { playIcon } from "../player/elements/PlayIcon/markup";
+import hidden from "../styles/visually-hidden.module.css";
+import styles from "./_404.module.css";
+
+const HEADING = "Gone with the wind";
+const FIRST_BLOWN = HEADING.indexOf("with") + 1;
+
+const letters = [...HEADING].map((letter, index) => ({
+	letter,
+	style: {
+		"--along": index / (HEADING.length - 1),
+		"--wind": Math.max(0, (index - FIRST_BLOWN) / (HEADING.length - 1 - FIRST_BLOWN)),
+		// Uneven, but the same in every build.
+		"--sway": Math.sin(index * 2.4),
+	},
+}));
+const words = HEADING.split(" ").map((word, index, all) => {
+	const start = all.slice(0, index).join(" ").length + Math.sign(index);
+	return letters.slice(start, start + word.length);
+});
+
+const [newest] = catalog;
+const play = playButton({
+	releaseSlug: newest.slug,
+	name: newest.title,
+	contents: playIcon(18),
+});
+---
+
+<BaseLayout
+	title="Page not found"
+	description="There is no such page on the site of Spring Winds."
+	unlisted
+>
+	<div
+		class={styles.page}
+		style={{
+			"--narrow-photo": `url("${narrowPhoto.src}")`,
+			"--wide-photo": `url("${widePhoto.src}")`,
+		}}
+	>
+		<h1 class={styles.heading}>
+			<span class={hidden.text}>{HEADING}</span>
+			<span aria-hidden="true">
+				{words.map((word) => (
+					<>
+						<span class={styles.word}>
+							{word.map(({ letter, style }) => (
+								<span class={styles.letter} {style}>
+									{letter}
+								</span>
+							))}
+						</span>{" "}
+					</>
+				))}
+			</span>
+		</h1>
+		<div class={styles.releases}>
+			<div class={styles.release}>
+				<div class:list={[styles.cover, styles.noCover]}>404</div>
+				<div>
+					<p class={styles.title}>This page</p>
+					<p class={styles.kind}>Never released</p>
+				</div>
+			</div>
+			<div class={styles.release}>
+				<div class={styles.cover}>
+					<img src={newest.cover.src} alt="" width="132" height="132">
+					<Fragment set:html={String(play)} />
+				</div>
+				<div>
+					<h2 class={styles.title}><a href={newest.url}>{newest.title}</a></h2>
+					<p class={styles.kind}>{newest.kind} {newest.year}</p>
+					<p class={styles.advice}>Try this one instead</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	import "../player/elements/PlayButton/play-button";
+</script>

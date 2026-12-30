@@ -6,6 +6,8 @@ export interface CatalogTrack {
 	src: string;
 	flac?: string;
 	lyricsUrl?: string;
+	/** Of the lyrics, when it is not the language of the page. */
+	language?: string;
 	duration: number;
 }
 

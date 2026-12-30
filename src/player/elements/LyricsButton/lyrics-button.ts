@@ -1,5 +1,6 @@
-import { LYRICS_FAILED, loadLyrics } from "../../lyrics";
+import { loadLyrics } from "../../lyrics";
 import { ConnectedElement } from "../connected-element";
+import { showLyrics } from "../show-lyrics";
 
 class LyricsButton extends ConnectedElement {
 	protected connect() {
@@ -30,7 +31,7 @@ class LyricsButton extends ConnectedElement {
 		delete text.dataset.src;
 		text.textContent = "Loading…";
 		const lyrics = await loadLyrics(src);
-		text.textContent = lyrics ?? LYRICS_FAILED;
+		showLyrics(text, lyrics, text.dataset.language);
 		if (lyrics === undefined) text.dataset.src = src;
 	}
 }

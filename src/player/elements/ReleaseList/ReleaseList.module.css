@@ -34,7 +34,7 @@
 @media (hover: hover) {
 	.shuffle:hover,
 	.option:hover {
-		color: var(--highlight, var(--violet));
+		color: var(--highlight, var(--violet-dark));
 	}
 }
 

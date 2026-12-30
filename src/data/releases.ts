@@ -5,6 +5,7 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CatalogRelease } from "../player/catalog";
 import { assembleReleases, checkContentFiles } from "./assemble";
+import { band } from "./band";
 import { contentDir } from "./content-dir";
 
 const listFiles = (folder: string) =>
@@ -41,10 +42,10 @@ export const lyrics: Record<string, string> = Object.fromEntries(
 	releases.flatMap(({ tracks }) => tracks.map((track) => [track.id, track.lyrics])),
 );
 
-export const catalog: CatalogRelease[] = releases.map((release) => ({
+export const catalogRelease = (release: (typeof releases)[number]): CatalogRelease => ({
 	slug: release.slug,
 	title: release.title,
-	artist: "Spring Winds",
+	artist: band.name,
 	kind: release.kind,
 	year: release.date.slice(0, 4),
 	url: `/releases/${release.slug}/`,
@@ -54,12 +55,15 @@ export const catalog: CatalogRelease[] = releases.map((release) => ({
 	].flatMap(({ label, href }) => (href ? [{ label, href }] : [])),
 	cover: { src: release.cover.src, size: release.cover.width },
 	archives: release.archives,
-	tracks: release.tracks.map(({ id, title, audio, flac, duration, lyrics }) => ({
+	tracks: release.tracks.map(({ id, title, audio, flac, duration, language, lyrics }) => ({
 		id,
 		title,
 		src: audio,
 		flac,
 		duration,
+		language,
 		lyricsUrl: lyrics === "" ? undefined : `/lyrics/${id}.txt`,
 	})),
-}));
+});
+
+export const catalog = releases.map(catalogRelease);

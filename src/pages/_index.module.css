@@ -4,16 +4,6 @@
 	gap: var(--space);
 }
 
-/* For screen readers: the mockup starts with the news. */
-.heading {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	margin: 0;
-	overflow: hidden;
-	clip-path: inset(50%);
-}
-
 .release {
 	display: grid;
 	width: min(100%, 373px);

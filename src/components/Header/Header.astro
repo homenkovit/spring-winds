@@ -1,10 +1,7 @@
 ---
-import { getImage } from "astro:assets";
 import PlatformLinks from "../PlatformLinks/PlatformLinks.astro";
 import styles from "./Header.module.css";
-// PLACEHOLDER: both photos are taken from screenshots of the mockups, darkening included.
-import narrowPhoto from "./photo-narrow.jpg";
-import widePhoto from "./photo-wide.jpg";
+import { narrowPhoto, widePhoto } from "./photos";
 
 const links = [
 	{ href: "/", label: "Home" },
@@ -13,16 +10,13 @@ const links = [
 ];
 const isActive = (href: string) =>
 	href === "/" ? Astro.url.pathname === "/" : Astro.url.pathname.startsWith(href.slice(0, -1));
-
-const narrow = await getImage({ src: narrowPhoto, format: "webp" });
-const wide = await getImage({ src: widePhoto, format: "webp" });
 ---
 
 <header class={styles.header}>
 	{/* Kept between pages, so that the photo does not blink. */}
 	<picture transition:persist="header-photo">
-		<source media="(width < 37.5rem)" srcset={narrow.src}>
-		<img class={styles.photo} src={wide.src} alt="" fetchpriority="high">
+		<source media="(width < 37.5rem)" srcset={narrowPhoto.src}>
+		<img class={styles.photo} src={widePhoto.src} alt="" fetchpriority="high">
 	</picture>
 	<div class={styles.content}>
 		<a class={styles.title} href="/">Spring Winds</a>

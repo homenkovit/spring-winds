@@ -19,7 +19,7 @@
 }
 
 .item a:hover {
-	color: var(--violet);
+	color: var(--violet-dark);
 }
 
 .date {

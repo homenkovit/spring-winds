@@ -56,6 +56,11 @@ const tracks = defineCollection({
 		flac: audioPath("flac").optional(),
 		/** Seconds. */
 		duration: z.number().positive(),
+		/** Of the lyrics. */
+		language: z
+			.string()
+			.regex(/^[a-z]{2}$/, { error: 'must be a code such as "ru"' })
+			.optional(),
 	}),
 });
 

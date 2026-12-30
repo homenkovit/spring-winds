@@ -1,11 +1,12 @@
 import { $releases, findRelease } from "../../catalog";
-import { LYRICS_FAILED, loadLyrics } from "../../lyrics";
+import { loadLyrics } from "../../lyrics";
 import { $track } from "../../store";
 import { ConnectedElement } from "../connected-element";
 import { releaseItem } from "../ReleaseItem/markup";
 import "../ReleaseItem/release-item";
 import { releaseList } from "../ReleaseList/markup";
 import "../ReleaseList/release-list";
+import { showLyrics } from "../show-lyrics";
 import { pullToClose } from "./pull";
 import { $view, changeView, closeView, compact, openWindow, type PlayerWindow } from "./view";
 
@@ -115,6 +116,7 @@ class PlayerWindows extends ConnectedElement {
 		const text = this.find("[data-lyrics]");
 		this.find("[data-lyrics-title]").textContent = track?.title ?? "";
 		text.replaceChildren();
+		text.removeAttribute("lang");
 		if (!track?.lyricsUrl) {
 			text.textContent = "There are no lyrics for this song.";
 			return;
@@ -123,7 +125,7 @@ class PlayerWindows extends ConnectedElement {
 		const lyrics = await loadLyrics(track.lyricsUrl);
 		// The next song may have started in the meantime.
 		if ($track.get()?.id !== track.id) return;
-		text.textContent = lyrics ?? LYRICS_FAILED;
+		showLyrics(text, lyrics, track.language);
 	}
 }
 

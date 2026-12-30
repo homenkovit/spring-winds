@@ -2,6 +2,8 @@
 import BackLink from "../../components/BackLink/BackLink.astro";
 import PhotoAlbum from "../../components/PhotoAlbum/PhotoAlbum.astro";
 import { albums } from "../../data/photos";
+import { previewImage } from "../../data/preview-image";
+import { breadcrumbs } from "../../data/structured-data";
 import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
 import styles from "./_photo.module.css";
 
@@ -14,11 +16,22 @@ interface Props {
 }
 
 const { title, place, photographer, photos } = Astro.props.album.data;
+const image = await previewImage(photos[0].image, photos[0].alt);
 ---
 
 <BaseLayout
-	title={`${title} – Spring Winds`}
+	{title}
 	description={`Photos of Spring Winds: ${title}, ${place}.`}
+	{image}
+	structuredData={[
+		breadcrumbs(
+			[
+				{ name: "Photo", path: "/photo/" },
+				{ name: title, path: Astro.url.pathname },
+			],
+			String(Astro.site),
+		),
+	]}
 >
 	<BackLink href="/photo/">Back to photos</BackLink>
 	<div class={styles.heading}>

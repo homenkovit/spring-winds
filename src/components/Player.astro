@@ -1,13 +1,11 @@
 ---
 import { catalog } from "../data/releases";
+import { scriptJson } from "../data/script-json";
 import { playerClass, playerContents } from "../player/elements/Player/markup";
-
-// A title with "</script>" in it must not end the element.
-const catalogJson = JSON.stringify(catalog).replaceAll("<", "\\u003c");
 ---
 
 {/* In every page, so that music starts on the first click, without a request. */}
-<script type="application/json" id="catalog" is:inline set:html={catalogJson} />
+<script type="application/json" id="catalog" is:inline set:html={scriptJson(catalog)} />
 
 {/* biome-ignore lint/a11y/useSemanticElements: a custom element cannot be a <section> */}
 <site-player

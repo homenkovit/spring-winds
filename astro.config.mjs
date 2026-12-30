@@ -3,6 +3,7 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+	site: "https://springwinds.band",
 	output: "static",
 	// Small style files would otherwise be repeated inside every page.
 	build: { inlineStylesheets: "never" },

@@ -1,7 +1,7 @@
 export interface TrackEntry {
 	id: string;
 	body?: string;
-	data: { title: string; audio: string; flac?: string; duration: number };
+	data: { title: string; audio: string; flac?: string; duration: number; language?: string };
 }
 
 export interface ReleaseEntry {

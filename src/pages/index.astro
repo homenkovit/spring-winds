@@ -1,14 +1,21 @@
 ---
 import NewsItem from "../components/NewsItem/NewsItem.astro";
 import ReleaseItem from "../components/ReleaseItem.astro";
+import { band } from "../data/band";
 import { feed } from "../data/feed";
+import { homeData } from "../data/structured-data";
 import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
+import hidden from "../styles/visually-hidden.module.css";
 import styles from "./_index.module.css";
 ---
 
-<BaseLayout title="Spring Winds" description="Listen to and download the music of Spring Winds.">
+<BaseLayout
+	description="Listen to and download the music of Spring Winds."
+	structuredData={homeData(band, String(Astro.site))}
+>
 	<div class={styles.home}>
-		<h1 class={styles.heading}>News and releases</h1>
+		{/* The mockup starts with the news. */}
+		<h1 class={hidden.text}>News and releases</h1>
 		{feed.map((item, index) =>
 			"news" in item ? (
 				<NewsItem item={item.news} />

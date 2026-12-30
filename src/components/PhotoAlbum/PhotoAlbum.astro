@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import hidden from "../../styles/visually-hidden.module.css";
 import Icon from "../Icon/Icon.astro";
 import styles from "./PhotoAlbum.module.css";
 
@@ -50,6 +51,7 @@ const ratio = ({ width, height }: { width: number; height: number }) =>
 				</li>
 			))}
 		</ul>
+		<p class={hidden.text} role="status" data-announcement></p>
 		<button
 			class={`${styles.arrow} ${styles.previous}`}
 			type="button"

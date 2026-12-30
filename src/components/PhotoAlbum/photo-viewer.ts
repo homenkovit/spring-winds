@@ -179,6 +179,8 @@ class PhotoViewer extends ConnectedElement {
 			change: () => {
 				if (!this.#dialog.open) this.#dialog.show();
 				this.#scrollTo(this.#shown ?? slide, "instant");
+				// Screen readers skip a text that appears together with the window around it.
+				setTimeout(() => this.#announce(), 300);
 			},
 		});
 	}
@@ -201,6 +203,7 @@ class PhotoViewer extends ConnectedElement {
 			animate,
 			change: () => {
 				this.#dialog.close();
+				this.#announce();
 				letGo?.();
 				tile.closest("a")?.focus({ preventScroll: true });
 			},
@@ -215,6 +218,14 @@ class PhotoViewer extends ConnectedElement {
 			if (near) this.#load(near);
 		}
 		this.#showArrows(index);
+		if (this.#dialog.open) this.#announce();
+	}
+
+	#announce() {
+		const slide = this.#shown;
+		this.find("[data-announcement]").textContent = slide
+			? `${this.#picture(slide).alt}, ${this.#slides.indexOf(slide) + 1} of ${this.#slides.length}`
+			: "";
 	}
 
 	#showArrows(index: number) {

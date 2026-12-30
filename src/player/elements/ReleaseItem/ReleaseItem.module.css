@@ -8,7 +8,7 @@
 	isolation: isolate;
 	--line: color-mix(in srgb, currentColor 40%, transparent);
 	--quiet: color-mix(in srgb, currentColor 68%, transparent);
-	--current: var(--highlight, var(--violet));
+	--current: var(--highlight, var(--violet-dark));
 	/* A 24px drawing inside a button that grows with the text, but not past the margin of a phone. */
 	--icon-overhang: max(-16px, (24px - max(44px, 2.75rem)) / 2);
 }

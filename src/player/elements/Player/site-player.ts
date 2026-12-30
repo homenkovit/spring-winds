@@ -147,6 +147,19 @@ class SitePlayer extends ConnectedElement {
 			now.focus();
 		};
 
+		const opensSong = () => compact.matches && $view.get().name !== "song";
+		/** For screen readers: the names alone do not tell what the button does. */
+		const describeNow = () => {
+			const track = $track.get();
+			const view = $view.get();
+			const action = opensSong() ? "Open the player" : "Open the release";
+			this.find("[data-now-action]").textContent = track ? action : "";
+			const open =
+				!opensSong() && view.name === "releases" && !!track && view.only === track.release.slug;
+			now.setAttribute("aria-expanded", String(open));
+		};
+		this.watch($track, describeNow);
+
 		// Focus returns here when a window closes. The button that opened it will be hidden by then.
 		const keepFocus = () => {
 			if (compact.matches) now.focus();
@@ -162,7 +175,7 @@ class SitePlayer extends ConnectedElement {
 
 		this.on(now, "click", () =>
 			changeView(() => {
-				if (compact.matches && $view.get().name !== "song") {
+				if (opensSong()) {
 					$view.set({ name: "song" });
 					collapse.focus();
 				} else {
@@ -186,6 +199,7 @@ class SitePlayer extends ConnectedElement {
 		this.on(openLyrics, "click", () => changeView(showLyrics));
 		this.on(compact, "change", () => {
 			if ($view.get().name === "song") closeView();
+			describeNow();
 		});
 		this.on(document, "keydown", (event) => {
 			if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -201,6 +215,7 @@ class SitePlayer extends ConnectedElement {
 		this.watch($view, (view) => {
 			this.toggleAttribute("data-window", openWindow(view) !== null);
 			this.toggleAttribute("data-expanded", view.name === "song");
+			describeNow();
 			const all = view.name === "releases" && view.only === undefined;
 			openReleases.setAttribute("aria-expanded", String(all));
 			openLyrics.setAttribute("aria-expanded", String(view.name === "lyrics"));

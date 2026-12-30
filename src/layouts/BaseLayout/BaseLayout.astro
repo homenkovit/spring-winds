@@ -1,17 +1,13 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import Header from "../../components/Header/Header.astro";
+import PageMeta, { type Props as MetaProps } from "../../components/PageMeta.astro";
 import Player from "../../components/Player.astro";
 import "../../styles/global.css";
 import interUrl from "../../styles/inter/inter-latin.woff2?url";
 import styles from "./BaseLayout.module.css";
 
-interface Props {
-	title: string;
-	description: string;
-}
-
-const { title, description } = Astro.props;
+type Props = MetaProps;
 ---
 
 <!doctype html>
@@ -20,15 +16,17 @@ const { title, description } = Astro.props;
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="theme-color" content="#160021">
-		<title>{title}</title>
-		<meta name="description" content={description}>
-		<link rel="icon" href="data:,">
+		<PageMeta {...Astro.props} />
+		{/* PLACEHOLDER: drawn letters until the band sends its logo. */}
+		<link rel="icon" href="/icon.png" type="image/png" sizes="192x192">
+		<link rel="apple-touch-icon" href="/icon.png">
 		<link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin>
 		<ClientRouter />
 	</head>
 	<body class={styles.body}>
+		<a class={styles.skip} href="#main-content">Skip to content</a>
 		<Header />
-		<main class={styles.main}><slot /></main>
+		<main id="main-content" class={styles.main} tabindex="-1"><slot /></main>
 		<Player />
 	</body>
 </html>

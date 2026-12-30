@@ -26,7 +26,8 @@ The site has to set these on `:root`. They have no defaults.
 | `--dark` | The bar's background, and text on light surfaces |
 | `--light` | Text on dark buttons in a release |
 | `--accent` | Hover, focus, and what is switched on |
-| `--violet` | The current song on a light background, and pressed links |
+| `--violet` | Pressed links |
+| `--violet-dark` | The current song and hover on a light background |
 | `--page-gutter` | The side margin of the page |
 | `--player-room` | The height of the bar, which windows keep free at the bottom |
 
