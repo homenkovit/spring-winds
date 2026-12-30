@@ -4,10 +4,10 @@ export interface Platform {
 	href?: string;
 }
 
-/** PLACEHOLDER: three addresses have to come from the band. */
+/** PLACEHOLDER: three addresses lead to the services themselves until the band sends its pages. */
 export const platforms: Platform[] = [
-	{ id: "spotify", name: "Spotify" },
-	{ id: "youtube-music", name: "YouTube Music" },
-	{ id: "apple-music", name: "Apple Music" },
+	{ id: "spotify", name: "Spotify", href: "https://open.spotify.com/" },
+	{ id: "youtube-music", name: "YouTube Music", href: "https://music.youtube.com/" },
+	{ id: "apple-music", name: "Apple Music", href: "https://music.apple.com/" },
 	{ id: "bandcamp", name: "Bandcamp", href: "https://springwinds.bandcamp.com/" },
 ];

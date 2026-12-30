@@ -15,3 +15,13 @@
 .icon {
 	display: block;
 }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.icon {
+		transition: scale 0.15s ease-out;
+	}
+
+	.link:hover .icon {
+		scale: 1.08;
+	}
+}
