@@ -12,28 +12,3 @@
 		--cover-size: 373px;
 	}
 }
-
-/* Looks like the button with the same words in the player's releases window. */
-.back {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	width: fit-content;
-	min-height: 2.75rem;
-	margin-bottom: 1rem;
-	font-size: 1.125rem;
-	text-decoration: none;
-}
-
-@media (hover: hover) {
-	.back:hover {
-		color: var(--violet);
-	}
-}
-
-/* Mostly in the space under the header, so that the first song stays on the screen. */
-@media (width >= 68.75rem) and (height < 50rem) {
-	.back {
-		margin-block: -2.25rem 0.5rem;
-	}
-}

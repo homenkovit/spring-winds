@@ -1,0 +1,15 @@
+---
+import iconsUrl from "./icons.svg?url&no-inline";
+
+interface Props {
+	name: "arrow-left" | "chevron-down" | "close";
+	size?: number;
+	class?: string;
+}
+
+const { name, size = 24, class: className } = Astro.props;
+---
+
+<svg class={className} width={size} height={size} aria-hidden="true">
+	<use href={`${iconsUrl}#${name}`}></use>
+</svg>

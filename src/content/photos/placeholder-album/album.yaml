@@ -1,8 +1,23 @@
 title: PLACEHOLDER album
 place: PLACEHOLDER city
 date: "2026-01-01" # PLACEHOLDER
+photographer:
+  name: PLACEHOLDER photographer
+  url: https://example.com/ # PLACEHOLDER
 photos:
   - image: ./1.jpg
-    alt: PLACEHOLDER description of the first photo
+    alt: PLACEHOLDER description of photo 1
   - image: ./2.jpg
-    alt: PLACEHOLDER description of the second photo
+    alt: PLACEHOLDER description of photo 2
+  - image: ./3.jpg
+    alt: PLACEHOLDER description of photo 3
+  - image: ./4.jpg
+    alt: PLACEHOLDER description of photo 4
+  - image: ./5.jpg
+    alt: PLACEHOLDER description of photo 5
+  - image: ./6.jpg
+    alt: PLACEHOLDER description of photo 6
+  - image: ./7.jpg
+    alt: PLACEHOLDER description of photo 7
+  - image: ./8.jpg
+    alt: PLACEHOLDER description of photo 8

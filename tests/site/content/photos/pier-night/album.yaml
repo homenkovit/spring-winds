@@ -1,0 +1,17 @@
+title: Pier Night
+place: Saint Petersburg, Russia
+date: "2021-06-12"
+photographer:
+  name: Ann Lee
+  url: https://example.com/ann-lee
+photos:
+  - image: ./stage.jpg
+    alt: The stage
+  - image: ./singer.jpg
+    alt: The singer
+  - image: ./crowd.jpg
+    alt: The crowd
+  - image: ./drummer.jpg
+    alt: The drummer
+  - image: ./encore.jpg
+    alt: The encore

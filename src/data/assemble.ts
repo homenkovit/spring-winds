@@ -23,6 +23,11 @@ export interface NewsEntry {
 	data: { date: string };
 }
 
+export interface AlbumEntry {
+	id: string;
+	data: { date: string; photos: { name: string }[] };
+}
+
 export interface CoverImage {
 	src: string;
 	width: number;
@@ -67,6 +72,14 @@ export function checkContentFiles(paths: string[]) {
 	}
 }
 
+function checkFolderName(owner: string, name: string) {
+	if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
+		throw new Error(
+			`${owner} "${name}": the folder name is the address, so use a-z, 0-9 and "-" only.`,
+		);
+	}
+}
+
 export function assembleReleases(releases: ReleaseEntry[], tracks: TrackEntry[]) {
 	for (const { id } of tracks) {
 		const folder = id.split("/")[0];
@@ -77,11 +90,7 @@ export function assembleReleases(releases: ReleaseEntry[], tracks: TrackEntry[])
 
 	return releases
 		.map(({ id, data }) => {
-			if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) {
-				throw new Error(
-					`Release "${id}": the folder name is the address, so use a-z, 0-9 and "-" only.`,
-				);
-			}
+			checkFolderName("Release", id);
 			const { width, height, format } = data.cover;
 			if (width !== height || format !== "jpg") {
 				throw new Error(
@@ -123,11 +132,32 @@ export function cleanLyrics(text: string): string {
 		.trimEnd();
 }
 
+function newestFirst<Entry extends { id: string; data: { date: string } }>(entries: Entry[]) {
+	return entries.toSorted(
+		(a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id),
+	);
+}
+
 export function assembleNews<Entry extends NewsEntry>(news: Entry[]): Entry[] {
 	for (const { id, body } of news) {
 		if (!body?.trim()) throw new Error(`News "${id}" has no text below the second "---".`);
 	}
-	return news.toSorted(
-		(a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id),
-	);
+	return newestFirst(news);
+}
+
+export function assembleAlbums<Entry extends AlbumEntry>(albums: Entry[]): Entry[] {
+	for (const { id, data } of albums) {
+		checkFolderName("Album", id);
+		const names = new Set<string>();
+		for (const { name } of data.photos) {
+			if (!/^[\w-]+$/.test(name)) {
+				throw new Error(
+					`Album "${id}": the name of the photo "${name}" is its address, so use a-z, A-Z, 0-9, "_" and "-" only.`,
+				);
+			}
+			if (names.has(name)) throw new Error(`Album "${id}" has two photos named "${name}".`);
+			names.add(name);
+		}
+	}
+	return newestFirst(albums);
 }

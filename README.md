@@ -1,6 +1,6 @@
 # Spring Winds
 
-The band's website. The header, the player, the home page and the releases follow the mockups; the photo page is not designed yet, and test tones stand in for the music.
+The band's website. The header, the player, the home page, the releases and the photos follow the mockups; drawn pictures stand in for the photos and test tones for the music.
 
 Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
 
@@ -67,7 +67,7 @@ A Markdown file in `src/content/news` with a `date`. The text goes below the sec
 
 ### Add a photo album
 
-A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`, `place`, `date` and `photos`, a list where each photo has `image` and `alt`, its description for people who cannot see it.
+A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`, `place`, `date`, `photographer` if known, with a `name` and a `url`, and `photos`, a list where each photo has `image` and `alt`, its description for people who cannot see it. The name of the folder and of each file become the address, as in `/photo/my-album/#stage`, so renaming one breaks links to it.
 
 ### Links to other platforms
 
@@ -86,6 +86,7 @@ The icons in the header come from `src/data/platforms.ts`. A platform without an
 - `src/player/catalog.ts`: what the player knows about the music. `src/components/Player.astro` puts it into every page as JSON, built from the content files by `src/data/releases.ts`, and hands it over with `setReleases`.
 - `src/player/README.md`: what the player expects from the site around it, CSS variables included.
 - `src/player/elements/`: the blocks. Each has its markup as a function from data (`markup.ts`), its styles and its custom element. They work inside the player and on pages, and all control the same player: `<play-button>`, `<shuffle-button>`, `<download-button>`, `<lyrics-button>`, `<release-item>`, `<release-list>` with `<release-view-switch>` for the list and tiles, and the bar itself, `<site-player>`.
-- `src/components/*.astro`: thin wrappers that put a block into a page as ready HTML at build time. The player's windows draw their releases in the browser with the same functions.
+- `src/components/PhotoAlbum`: the photo viewer. It follows the address, and borrows two things from the player, listed in [its README](src/player/README.md#what-the-site-uses).
+- `src/components/Player.astro`, `ReleaseList.astro` and `ReleaseItem.astro`: thin wrappers that put a block into a page as ready HTML at build time. The player's windows draw their releases in the browser with the same functions.
 - `src/player/elements/Player/view.ts`: what the visitor sees: the page, the song's own screen, the releases or the lyrics. One store holds it. The page behind it is `inert`, while the bar goes on working.
 - Lyrics are loaded on demand, each song from its own text file, so that pages do not repeat the text of every song.

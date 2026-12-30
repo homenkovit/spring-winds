@@ -1,0 +1,36 @@
+---
+import BackLink from "../../components/BackLink/BackLink.astro";
+import PhotoAlbum from "../../components/PhotoAlbum/PhotoAlbum.astro";
+import { albums } from "../../data/photos";
+import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
+import styles from "./_photo.module.css";
+
+export function getStaticPaths() {
+	return albums.map((album) => ({ params: { album: album.id }, props: { album } }));
+}
+
+interface Props {
+	album: (typeof albums)[number];
+}
+
+const { title, place, photographer, photos } = Astro.props.album.data;
+---
+
+<BaseLayout
+	title={`${title} – Spring Winds`}
+	description={`Photos of Spring Winds: ${title}, ${place}.`}
+>
+	<BackLink href="/photo/">Back to photos</BackLink>
+	<div class={styles.heading}>
+		<h1>{title}</h1>
+		{photographer && (
+			<p class={styles.photographer}>
+				Photos by{" "}
+				<a href={photographer.url} target="_blank" rel="noopener">
+					{photographer.name}
+				</a>
+			</p>
+		)}
+	</div>
+	<PhotoAlbum {title} {photos} />
+</BaseLayout>

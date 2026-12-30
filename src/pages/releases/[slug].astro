@@ -1,9 +1,9 @@
 ---
+import BackLink from "../../components/BackLink/BackLink.astro";
 import ReleaseItem from "../../components/ReleaseItem.astro";
 import { catalog, lyrics } from "../../data/releases";
 import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
 import type { CatalogRelease } from "../../player/catalog";
-import { icon } from "../../player/elements/Icon/markup";
 import styles from "./_releases.module.css";
 
 export function getStaticPaths() {
@@ -21,9 +21,6 @@ const { release } = Astro.props;
 	title={`${release.title} – Spring Winds`}
 	description={`${release.title}, ${release.kind} by Spring Winds: listen and download.`}
 >
-	<a class={styles.back} href="/releases/">
-		<Fragment set:html={String(icon("arrow-left", { size: 20 }))} />
-		Back to releases
-	</a>
+	<BackLink href="/releases/">Back to releases</BackLink>
 	<div class={styles.releases}><ReleaseItem {release} {lyrics} view="alone" ownPage eager /></div>
 </BaseLayout>

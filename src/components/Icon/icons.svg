@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+	<symbol id="arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+		<path d="M21 12H3.5M10 5l-7 7 7 7"/>
+	</symbol>
+	<symbol id="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+		<path d="m2 9.5 10 5 10-5"/>
+	</symbol>
+	<symbol id="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+		<path d="M3 3l18 18M21 3 3 21"/>
+	</symbol>
+</svg>

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assembleNews, assembleReleases, checkContentFiles, cleanLyrics } from "./assemble.ts";
+import {
+	assembleAlbums,
+	assembleNews,
+	assembleReleases,
+	checkContentFiles,
+	cleanLyrics,
+} from "./assemble.ts";
 
 const cover = { src: "/cover.jpg", width: 512, height: 512, format: "jpg" };
 const release = (id: string, date: string, image = cover) => ({
@@ -88,4 +94,22 @@ test("news go newest first and must have a text", () => {
 		() => assembleNews([...news, item("empty", "2021-01-01", "\n \n")]),
 		/"empty" has no text/,
 	);
+});
+
+test("albums go newest first, and names of photos fit into an address", () => {
+	const album = (id: string, date: string, ...names: string[]) => ({
+		id,
+		data: { date, photos: names.map((name) => ({ name })) },
+	});
+	const sorted = assembleAlbums([
+		album("old", "2019-10-19", "stage"),
+		album("new", "2020-01-12", "stage", "singer_2"),
+	]);
+	assert.deepEqual(
+		sorted.map(({ id }) => id),
+		["new", "old"],
+	);
+	assert.throws(() => assembleAlbums([album("Live!", "2020-01-12", "stage")]), /folder name/);
+	assert.throws(() => assembleAlbums([album("live", "2020-01-12", "my photo")]), /"my photo"/);
+	assert.throws(() => assembleAlbums([album("live", "2020-01-12", "a", "a")]), /two photos/);
 });

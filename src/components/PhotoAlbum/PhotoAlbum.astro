@@ -1,0 +1,74 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import Icon from "../Icon/Icon.astro";
+import styles from "./PhotoAlbum.module.css";
+
+interface Props {
+	title: string;
+	photos: CollectionEntry<"photos">["data"]["photos"];
+}
+
+const { title, photos } = Astro.props;
+const ratio = ({ width, height }: { width: number; height: number }) =>
+	Number((width / height).toFixed(4));
+---
+
+<photo-viewer class={styles.viewer}>
+	<ul class={styles.grid} data-grid>
+		{photos.map(({ name, image, alt }, index) => (
+			<li>
+				<a class={styles.tile} href={`#${name}`}>
+					<Image
+						class={styles.thumbnail}
+						src={image}
+						{alt}
+						widths={[400, 640, 800, 1200, 1600]}
+						sizes="(width < 37.5rem) calc(100vw - 32px), (width < 68.75rem) calc(50vw - 50px), (width < 120rem) calc(50vw - 150px), calc(33vw - 100px)"
+						loading={index < 4 ? "eager" : "lazy"}
+					/>
+				</a>
+			</li>
+		))}
+	</ul>
+	<dialog autofocus class={styles.window} aria-label={`Photos: ${title}`} closedby="closerequest">
+		<button class={styles.close} type="button" data-close aria-label="Close">
+			<Icon name="close" size={32} class={styles.crossIcon} />
+			<Icon name="chevron-down" size={32} class={styles.chevronIcon} />
+		</button>
+		<ul class={styles.strip} data-strip>
+			{photos.map(({ name, image, alt }) => (
+				<li class={styles.slide} data-photo={name} style={`--ratio: ${ratio(image)}`}>
+					<Image
+						class={styles.photo}
+						src={image}
+						{alt}
+						widths={[640, 1080, 1320, 1600, 2048, 2560]}
+						sizes={`min(100vw, calc((100vh - 96px) * ${ratio(image)}))`}
+						loading="lazy"
+					/>
+				</li>
+			))}
+		</ul>
+		<button
+			class={`${styles.arrow} ${styles.previous}`}
+			type="button"
+			data-previous
+			aria-label="Previous photo"
+		>
+			<Icon name="chevron-down" />
+		</button>
+		<button
+			class={`${styles.arrow} ${styles.next}`}
+			type="button"
+			data-next
+			aria-label="Next photo"
+		>
+			<Icon name="chevron-down" />
+		</button>
+	</dialog>
+</photo-viewer>
+
+<script>
+	import "./photo-viewer";
+</script>

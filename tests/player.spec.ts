@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { finger } from "./finger";
 
 const player = (page: Page) => page.getByRole("region", { name: "Player" });
 
@@ -621,23 +622,6 @@ test("the mouse colors the name of the release in the bar", async ({ page }) => 
 test.describe("pulled down by a finger", () => {
 	test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
 
-	/** Moves a real finger: the browser may scroll or click, as on a phone. */
-	async function finger(page: Page) {
-		const session = await page.context().newCDPSession(page);
-		const send = (type: "touchStart" | "touchMove" | "touchEnd", points: object[]) =>
-			session.send("Input.dispatchTouchEvent", { type, touchPoints: points as never });
-		return {
-			async pull(x: number, from: number, to: number, stepTime = 16) {
-				await send("touchStart", [{ x, y: from }]);
-				for (let step = 1; step <= 10; step++) {
-					await send("touchMove", [{ x, y: from + ((to - from) * step) / 10 }]);
-					await page.waitForTimeout(stepTime);
-				}
-			},
-			lift: () => send("touchEnd", []),
-		};
-	}
-
 	test("the song closes by its strip and its cover, and comes back after a short pull", async ({
 		page,
 	}) => {
@@ -653,7 +637,7 @@ test.describe("pulled down by a finger", () => {
 			await atRest(page);
 			await expect(next).toBeVisible();
 			await expect(main).toBeHidden();
-			await pull(100, from, from + 400);
+			await pull([100, from], [100, from + 400]);
 			await expect(main).toBeVisible();
 			expect((await sheet.boundingBox())?.y).toBeGreaterThan(300);
 			// Slow at the start, it would seem to wait after the finger.
@@ -669,7 +653,7 @@ test.describe("pulled down by a finger", () => {
 
 		await now.click();
 		await atRest(page);
-		await pull(100, 200, 280, 40);
+		await pull([100, 200], [100, 280], 40);
 		await page.waitForTimeout(150);
 		await lift();
 		await expect(main).toBeHidden();
@@ -686,7 +670,7 @@ test.describe("pulled down by a finger", () => {
 		await atRest(page);
 		const { pull, lift } = await finger(page);
 		const sheet = player(page).locator("[data-bar]");
-		await pull(100, 30, 170);
+		await pull([100, 30], [100, 170]);
 		await expect(sheet).toHaveAttribute("data-pulled");
 		await page.evaluate(() => history.back());
 		await expect(page.locator("main h1")).toHaveText("News and releases");
@@ -707,7 +691,7 @@ test.describe("pulled down by a finger", () => {
 		await player(page).getByRole("button", { name: "Lyrics" }).click();
 		await atRest(page);
 		const lyrics = page.getByRole("dialog", { name: "Lyrics" });
-		await pull(100, 30, 400);
+		await pull([100, 30], [100, 400]);
 		await expect(main).toBeVisible();
 		await lift();
 		await expect(lyrics).toBeHidden();
@@ -740,13 +724,13 @@ test.describe("pulled down by a finger", () => {
 		const releases = page.getByRole("dialog", { name: "Releases" });
 		const strip = releases.getByRole("button", { name: "Close" });
 		await releases.evaluate((dialog) => dialog.scrollTo(0, 100));
-		await pull(100, 300, 380);
+		await pull([100, 300], [100, 380]);
 		await lift();
 		await expect.poll(() => releases.evaluate((dialog) => dialog.scrollTop)).toBeLessThan(100);
 		await expect(releases).toHaveCSS("translate", "none");
 
 		await releases.evaluate((dialog) => dialog.scrollTo(0, 200));
-		await pull(100, 30, 400);
+		await pull([100, 30], [100, 400]);
 		expect((await strip.boundingBox())?.y).toBeGreaterThan(300);
 		await lift();
 		await expect(releases).toBeHidden();

@@ -18,6 +18,13 @@ const audioPath = (extension: "mp3" | "flac" | "zip") =>
 		error: `must look like "/audio/name.${extension}", with only a-z, A-Z, 0-9, ".", "_" and "-" in names`,
 	});
 
+/** The file's name is the photo's part of the address, and `image()` does not keep it. */
+const withFileName = (photo: unknown) => {
+	const image = (photo as { image?: unknown } | null)?.image;
+	if (typeof image !== "string") return photo;
+	return { ...(photo as object), name: image.replace(/^.*\//, "").replace(/\.\w+$/, "") };
+};
+
 const releases = defineCollection({
 	loader: glob({
 		base: `${contentDir}/releases`,
@@ -68,7 +75,12 @@ const photos = defineCollection({
 			title: text,
 			place: text,
 			date,
-			photos: z.array(z.strictObject({ image: image(), alt: text })).min(1),
+			photographer: z.strictObject({ name: text, url: z.url() }).optional(),
+			photos: z
+				.array(
+					z.preprocess(withFileName, z.strictObject({ image: image(), alt: text, name: text })),
+				)
+				.min(1),
 		}),
 });
 

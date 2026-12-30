@@ -7,6 +7,16 @@ A part of its own: it knows nothing about the site around it. Why: [ADR 5](../..
 - **Scripts.** `elements/Player/site-player.ts` and `elements/Player/player-windows.ts`, and for a block on a page the script next to its `markup.ts`.
 - **Base styles.** `src/styles/global.css` resets buttons, headings, links and `[hidden]`, and the blocks build on that.
 
+## What the site uses
+
+The photo viewer in `src/components/PhotoAlbum` lies between the page and the player and depends on these:
+
+- `ConnectedElement` and `pullDown`, imported from here until the player moves out.
+- `[data-bar]`, the bar, which it names in its own view transition.
+- `inert` on the page while the player covers it, and `[data-pulled]` while a finger pulls a window down.
+- `defaultPrevented` on a key press that the player has used.
+- The player comes after the page in their parent, so that its windows lie above.
+
 ## CSS variables
 
 The site has to set these on `:root`. They have no defaults.

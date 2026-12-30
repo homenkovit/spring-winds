@@ -1,0 +1,13 @@
+---
+import Icon from "../Icon/Icon.astro";
+import styles from "./BackLink.module.css";
+
+interface Props {
+	href: string;
+}
+---
+
+<a class={styles.back} href={Astro.props.href}>
+	<Icon name="arrow-left" size={20} />
+	<slot />
+</a>
