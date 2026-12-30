@@ -1,0 +1,98 @@
+/*
+ * How the looks change into one another, see motion.ts. The browser moves everything with a name
+ * from its old place to the new one. The attribute says where the player goes: "up" from the page,
+ * "down" to the page, or "inside", between the song and the windows. It has "song" as well when the
+ * bar grows into the song or the song shrinks into the bar.
+ */
+:root[data-player-motion] {
+	&::view-transition-group(*),
+	&::view-transition-old(*),
+	&::view-transition-new(*) {
+		animation-duration: 0.36s;
+		animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+	}
+
+	/* As they lie on the screen. The browser would put on top what was not there before. */
+	&::view-transition-group(player-window) {
+		z-index: 1;
+	}
+
+	&::view-transition-group(player-bar) {
+		z-index: 2;
+	}
+
+	&::view-transition-group(player-cover),
+	&::view-transition-group(player-names),
+	&::view-transition-group(player-toggle),
+	&::view-transition-group(player-progress) {
+		z-index: 3;
+	}
+
+	/* The texts keep their size instead of being stretched. */
+	&::view-transition-old(player-names),
+	&::view-transition-new(player-names),
+	&::view-transition-old(player-progress),
+	&::view-transition-new(player-progress) {
+		inline-size: auto;
+	}
+}
+
+:root[data-player-motion~="song"] {
+	/* The bar and the song fade into each other, and what is behind must not show through. */
+	&::view-transition-group(player-bar) {
+		border-radius: 20px 20px 0 0;
+		background: var(--panel);
+	}
+
+	/* Without the named parts the bar is only a color, which can be as tall as the song. */
+	&::view-transition-old(player-bar),
+	&::view-transition-new(player-bar) {
+		min-block-size: 100%;
+	}
+
+	/* The old names are gone before the cover flies past, the new ones come after it. */
+	&::view-transition-old(player-names) {
+		animation-duration: 0.12s;
+	}
+
+	&::view-transition-new(player-names) {
+		animation-duration: 0.16s;
+		animation-delay: 0.2s;
+	}
+}
+
+:root[data-player-motion~="up"]::view-transition-old(root),
+:root[data-player-motion~="down"]::view-transition-new(root) {
+	animation: none;
+}
+
+:root[data-player-motion~="up"]::view-transition-new(root),
+:root[data-player-motion~="down"]::view-transition-old(root) {
+	display: none;
+}
+
+:root[data-player-motion~="up"]::view-transition-new(player-window):only-child {
+	animation-name: player-from-below;
+}
+
+:root[data-player-motion~="down"]::view-transition-old(player-window):only-child {
+	animation-name: player-to-below;
+}
+
+/* The song shrinks off a window that is already there, and grows over it. */
+:root[data-player-motion~="inside"]::view-transition-new(player-window):only-child,
+:root[data-player-motion~="inside"]::view-transition-old(player-window):only-child {
+	animation: none;
+}
+
+@keyframes player-from-below {
+	from {
+		translate: 0 100%;
+	}
+}
+
+@keyframes player-to-below {
+	to {
+		translate: 0 100%;
+	}
+}

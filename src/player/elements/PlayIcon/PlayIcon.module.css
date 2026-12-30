@@ -1,0 +1,14 @@
+/* The custom element puts data-playing on itself or on the button. No other ancestor may have it. */
+.play,
+.pause {
+	display: block;
+}
+
+.pause,
+[data-playing] .play {
+	display: none;
+}
+
+[data-playing] .pause {
+	display: block;
+}

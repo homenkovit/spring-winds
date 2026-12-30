@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assembleReleases, checkContentFiles, parseLyrics } from "./assemble.ts";
+import { assembleReleases, checkContentFiles, cleanLyrics } from "./assemble.ts";
 
 const cover = { src: "/cover.jpg", width: 512, height: 512, format: "jpg" };
 const release = (id: string, date: string, image = cover) => ({
@@ -31,6 +31,8 @@ test("rejects files that do not fit together", () => {
 		[/starting with "02-"/, one, ["one/01-a", "one/03-b"]],
 		[/starting with "02-"/, one, ["one/01-a", "one/01-b"]],
 		[/starting with "01-"/, one, ["one/intro"]],
+		[/file name may have only/, one, ["one/01-who?"]],
+		[/file name may have only/, one, ["one/01-no #1"]],
 		[/folder name/, [release("My EP", "2020-01-01")], ["My EP/01-a"]],
 		[/square JPEG/, [release("one", "2020-01-01", { ...cover, width: 600 })], ["one/01-a"]],
 		[/square JPEG/, [release("one", "2020-01-01", { ...cover, format: "png" })], ["one/01-a"]],
@@ -70,7 +72,7 @@ test("rejects files the collections would skip", () => {
 	}
 });
 
-test("lyrics keep their lines and verses", () => {
-	assert.deepEqual(parseLyrics("\nOne\nTwo\n\n\nThree\n"), [["One", "Two"], ["Three"]]);
-	assert.deepEqual(parseLyrics("\n"), []);
+test("lyrics keep their spaces and empty lines", () => {
+	assert.equal(cleanLyrics("\n\n  One\n\tTwo\r\n\n\nThree  \n\n"), "  One\n\tTwo\n\n\nThree");
+	assert.equal(cleanLyrics("\n"), "");
 });

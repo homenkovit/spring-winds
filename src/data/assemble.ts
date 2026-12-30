@@ -1,17 +1,20 @@
-// Puts releases together from their files and checks what a schema cannot see: how files relate to
-// each other. Pure functions, so they can be tested on their own.
-
 export interface TrackEntry {
-	/** Release folder and file name: "sway/01-taste-of-dust". */
 	id: string;
 	body?: string;
-	data: { title: string; audio: string; duration: number };
+	data: { title: string; audio: string; flac?: string; duration: number };
 }
 
-export interface ReleaseEntry<Cover> {
-	/** Folder name. */
+export interface ReleaseEntry {
 	id: string;
-	data: { title: string; kind: "Single" | "EP" | "Album"; date: string; cover: Cover };
+	data: {
+		title: string;
+		kind: "Single" | "EP" | "Album";
+		date: string;
+		cover: CoverImage;
+		spotify?: string;
+		appleMusic?: string;
+		archives?: { mp3: string; flac: string };
+	};
 }
 
 export interface CoverImage {
@@ -21,7 +24,7 @@ export interface CoverImage {
 	format: string;
 }
 
-/** What each folder of src/content may hold. The collections skip anything else without a word. */
+/** The collections skip anything else without a word. */
 const CONTENT_FILES: Record<string, { allowed: RegExp; holds: string }> = {
 	releases: {
 		allowed: /^[^/]+\/[^/]+\.(md|ya?ml|jpe?g)$/,
@@ -37,7 +40,6 @@ const CONTENT_FILES: Record<string, { allowed: RegExp; holds: string }> = {
 	},
 };
 
-/** Fails on files that would silently stay off the site. Paths are relative to src/content. */
 export function checkContentFiles(paths: string[]) {
 	const visible = paths.filter((path) => !path.split("/").some((part) => part.startsWith(".")));
 
@@ -59,12 +61,7 @@ export function checkContentFiles(paths: string[]) {
 	}
 }
 
-/** Newest first, tracks in the order of the numbers in their file names. */
-export function assembleReleases<
-	Cover extends CoverImage,
-	Release extends ReleaseEntry<Cover>,
-	Track extends TrackEntry,
->(releases: Release[], tracks: Track[]) {
+export function assembleReleases(releases: ReleaseEntry[], tracks: TrackEntry[]) {
 	for (const { id } of tracks) {
 		const folder = id.split("/")[0];
 		if (!releases.some((release) => release.id === folder)) {
@@ -90,7 +87,7 @@ export function assembleReleases<
 		.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
-function releaseTracks<Track extends TrackEntry>(slug: string, tracks: Track[]) {
+function releaseTracks(slug: string, tracks: TrackEntry[]) {
 	const own = tracks
 		.filter(({ id }) => id.startsWith(`${slug}/`))
 		.sort((a, b) => a.id.localeCompare(b.id));
@@ -103,19 +100,19 @@ function releaseTracks<Track extends TrackEntry>(slug: string, tracks: Track[]) 
 				`Track "${id}": expected a file name starting with "${number}-". Numbers go from 01 without gaps or repeats.`,
 			);
 		}
-		return { id, ...data, lyrics: parseLyrics(body ?? "") };
+		// The name is also in the address of the lyrics, where "?", "#" and "%" have a meaning of their own.
+		if (!/^[\w.-]+$/.test(id.slice(slug.length + 1))) {
+			throw new Error(
+				`Track "${id}": the file name may have only a-z, A-Z, 0-9, ".", "_" and "-" in it.`,
+			);
+		}
+		return { id, ...data, lyrics: cleanLyrics(body ?? "") };
 	});
 }
 
-/** Verses, each a list of lines. Empty when there are no lyrics. */
-export function parseLyrics(text: string): string[][] {
+export function cleanLyrics(text: string): string {
 	return text
-		.split(/\r?\n\s*\n/)
-		.map((verse) =>
-			verse
-				.split("\n")
-				.map((line) => line.trim())
-				.filter(Boolean),
-		)
-		.filter((verse) => verse.length > 0);
+		.replaceAll("\r\n", "\n")
+		.replace(/^\s*\n/, "")
+		.trimEnd();
 }

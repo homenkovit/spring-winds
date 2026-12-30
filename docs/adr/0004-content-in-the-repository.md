@@ -8,7 +8,7 @@ There are few releases, and new ones come rarely. The owner adds them by hand fo
 
 ## Decision
 
-Releases, lyrics, news and photo albums are files in the repository, checked at build time. Audio files stay out of git and live in storage.
+Releases, lyrics, news and photo albums are files in the repository, checked at build time. The band's recordings stay out of git and live in storage. Small test tones are the exception: they are in the repository, as few as the tests and placeholder releases need, so that the site works on any computer right after cloning.
 
 ## Alternatives
 

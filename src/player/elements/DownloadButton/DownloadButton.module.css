@@ -1,0 +1,76 @@
+/* Browsers without anchor positioning show the menu in the middle of the screen. */
+.menu {
+	min-width: 90px;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--dark);
+	border-radius: 4px;
+	color: var(--dark);
+	background: white;
+}
+
+/* Only when it opens: on the way out Safari would not keep it above the rest. */
+@media (prefers-reduced-motion: no-preference) {
+	.menu:popover-open {
+		transition: opacity 0.15s ease-out;
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+}
+
+@supports (anchor-scope: all) {
+	/* The menu lines up with the icon, not with the larger area that takes the click. */
+	.button {
+		anchor-scope: --download-icon;
+	}
+
+	.button svg {
+		anchor-name: --download-icon;
+	}
+
+	.menu {
+		position-anchor: --download-icon;
+		inset: auto;
+		/* The free space below also keeps the menu off the player's bar. It flips with the menu. */
+		margin: 6px 0 calc(var(--menu-room, 0px) + 6px);
+		position-area: bottom span-right;
+		position-try-fallbacks:
+			flip-inline,
+			flip-block,
+			flip-block flip-inline;
+	}
+}
+
+.format {
+	display: block;
+	padding: 0.55rem 16px;
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+}
+
+.format[hidden] {
+	display: none;
+}
+
+.format + .format {
+	border-top: 1px solid var(--dark);
+}
+
+@media (hover: hover) {
+	.format:hover {
+		background: var(--accent);
+	}
+}
+
+.format:active {
+	background: var(--violet);
+}
+
+.format:focus-visible {
+	outline: 2px solid var(--dark);
+	outline-offset: -4px;
+}

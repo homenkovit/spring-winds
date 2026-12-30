@@ -18,7 +18,7 @@ const linked = platforms.filter(({ href }) => href);
 <ul class={styles.list} aria-label="Spring Winds on other platforms">
 	{linked.map(({ id, name, href }) => (
 		<li>
-			<a class={styles.link} href={href}>
+			<a class={styles.link} href={href} target="_blank" rel="noopener">
 				<img class={styles.icon} src={icons[id].src} alt={name} width="32" height="32">
 			</a>
 		</li>

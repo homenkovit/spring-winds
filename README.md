@@ -1,6 +1,6 @@
 # Spring Winds
 
-The band's website. The header and base styles follow the mockups; the player and the pages are not designed yet, and test tones stand in for the music.
+The band's website. The header, base styles and player follow the mockups; the pages are not designed yet, and test tones stand in for the music.
 
 Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
 
@@ -33,7 +33,7 @@ sway/
   02-never-regret.md
 ```
 
-`release.yaml`; the links are optional:
+`release.yaml`; the links and `archives` are optional:
 
 ```yaml
 title: Sway
@@ -42,14 +42,18 @@ date: "2019-03-01"
 cover: ./cover.jpg
 spotify: https://open.spotify.com/album/...
 appleMusic: https://music.apple.com/album/...
+archives: # ZIP files with all the songs. Not needed for a release with one song.
+  mp3: /audio/test/archive-mp3.zip
+  flac: /audio/test/archive-flac.zip
 ```
 
-A track. Below the second `---` go the lyrics as plain text, with an empty line between verses. Leave it empty if there are none. `duration` is in seconds. `audio` is a file in `public`, spelled in the same letter case, with only Latin letters, digits, `.`, `_` and `-` in its name.
+A track. Its file name starts with its number and has only Latin letters, digits, `.`, `_` and `-`. Below the second `---` go the lyrics as plain text. Spaces and empty lines are shown as written. Leave it empty if there are none. `duration` is in seconds. `audio` is a file in `public`, spelled in the same letter case, with only Latin letters, digits, `.`, `_` and `-` in its name. `flac` is optional and only for downloads.
 
 ```md
 ---
 title: Taste of Dust
-audio: /audio/test/sway-1.mp3
+audio: /audio/test/tone-1.mp3
+flac: /audio/test/tone.flac
 duration: 20
 ---
 
@@ -69,11 +73,19 @@ A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`,
 
 The icons in the header come from `src/data/platforms.ts`. A platform without an address is not shown.
 
+## Browser tests
+
+`pnpm test:e2e` builds the site from made-up releases in `tests/site`: `content` stands in for `src/content` and `public` for `public`. The music of the band can change without breaking the tests. The result goes to `node_modules/.test-site`, never to `dist`.
+
 ## Player
 
 - `src/player/player.ts`: the only `Audio` element and the commands. It is not in the markup, so navigation does not touch it.
 - `src/player/store.ts`: state (Nano Stores). The interface only reads it.
 - `src/player/queue.ts`: queue rules as pure functions.
-- `src/player/connected-element.ts`: base class for the custom elements.
-- `src/components/`: a folder per component with its markup, styles and custom element. The elements have no Shadow DOM: the markup arrives as ready HTML, and they bring it to life.
-- `src/player/catalog.ts`: what the player knows about the music. `BaseLayout` puts it into every page as JSON, built from the content files by `src/data/releases.ts`.
+- `src/player/saved.ts`: the track, position and queue in `localStorage`, so that a reload goes on from there.
+- `src/player/catalog.ts`: what the player knows about the music. `src/components/Player.astro` puts it into every page as JSON, built from the content files by `src/data/releases.ts`, and hands it over with `setReleases`.
+- `src/player/README.md`: what the player expects from the site around it, CSS variables included.
+- `src/player/elements/`: the blocks. Each has its markup as a function from data (`markup.ts`), its styles and its custom element. They work inside the player and on pages, and all control the same player: `<play-button>`, `<shuffle-button>`, `<download-button>`, `<release-item>`, `<release-list>` with `<release-view-switch>` for the list and tiles, and the bar itself, `<site-player>`.
+- `src/components/*.astro`: thin wrappers that put a block into a page as ready HTML at build time. The player's windows draw their releases in the browser with the same functions.
+- `src/player/elements/Player/view.ts`: what the visitor sees: the page, the song's own screen, the releases or the lyrics. One store holds it. The page behind it is `inert`, while the bar goes on working.
+- Lyrics are loaded on demand, each song from its own text file, so that pages do not repeat the text of every song.

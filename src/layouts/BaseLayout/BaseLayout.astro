@@ -1,8 +1,7 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import Header from "../../components/Header/Header.astro";
-import Player from "../../components/Player/Player.astro";
-import { catalog } from "../../data/releases";
+import Player from "../../components/Player.astro";
 import "../../styles/global.css";
 import interUrl from "../../styles/inter/inter-latin.woff2?url";
 import styles from "./BaseLayout.module.css";
@@ -13,8 +12,6 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-// A title with "</script>" in it must not end the element.
-const catalogJson = JSON.stringify(catalog).replaceAll("<", "\\u003c");
 ---
 
 <!doctype html>
@@ -32,7 +29,6 @@ const catalogJson = JSON.stringify(catalog).replaceAll("<", "\\u003c");
 	<body class={styles.body}>
 		<Header />
 		<main class={styles.main}><slot /></main>
-		<script type="application/json" id="catalog" is:inline set:html={catalogJson} />
 		<Player />
 	</body>
 </html>

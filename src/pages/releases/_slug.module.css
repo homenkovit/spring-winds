@@ -11,3 +11,9 @@
 	color: #6b3fd4;
 	font-weight: 700;
 }
+
+.track play-button {
+	display: inline-block;
+	margin-right: 12px;
+	vertical-align: middle;
+}

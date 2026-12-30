@@ -1,4 +1,3 @@
-/* Only what every page shares. Other styles live next to their component, layout or page. */
 /* Latin letters only: other alphabets fall back to the system font. */
 @font-face {
 	font-family: Inter;
@@ -19,7 +18,8 @@
 	color-scheme: light;
 	font-family: Inter, system-ui, sans-serif;
 	color: var(--dark);
-	background: var(--light);
+	/* Safari on iPhone shows it above the page between pages. The light one is on <main>. */
+	background: var(--dark);
 }
 
 body {
@@ -35,7 +35,6 @@ h3 {
 	text-wrap: balance;
 }
 
-/* The name of a page. */
 h1 {
 	margin: 0 0 1.5rem;
 	font-size: 2rem;

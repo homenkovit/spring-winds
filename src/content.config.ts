@@ -1,9 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-
-// Objects are strict, so a misspelt optional field fails the build instead of being ignored.
-// Checks that need several files at once are in src/data/assemble.ts.
+import { contentDir } from "./data/content-dir";
 
 const text = z.string().trim().min(1);
 
@@ -12,12 +10,17 @@ const date = z.iso.date({
 	error: 'must be a real date in quotes, such as "2019-03-01"',
 });
 
-/** The folder's name is the entry's id and its address on the site. */
 const folderName = ({ entry }: { entry: string }) => entry.split("/")[0];
+
+// The path is also the address, where "?", "#" and "%" have a meaning of their own.
+const audioPath = (extension: "mp3" | "flac" | "zip") =>
+	z.string().regex(new RegExp(`^/audio/[\\w./-]+\\.${extension}$`), {
+		error: `must look like "/audio/name.${extension}", with only a-z, A-Z, 0-9, ".", "_" and "-" in names`,
+	});
 
 const releases = defineCollection({
 	loader: glob({
-		base: "./src/content/releases",
+		base: `${contentDir}/releases`,
 		pattern: "*/*.{yaml,yml}",
 		generateId: folderName,
 	}),
@@ -29,36 +32,34 @@ const releases = defineCollection({
 			cover: image(),
 			spotify: z.url().optional(),
 			appleMusic: z.url().optional(),
+			archives: z.strictObject({ mp3: audioPath("zip"), flac: audioPath("zip") }).optional(),
 		}),
 });
 
-/** Tracks live in their release's folder. The body is the lyrics, as plain text. */
+/** The body is the lyrics, as plain text. */
 const tracks = defineCollection({
 	loader: glob({
-		base: "./src/content/releases",
+		base: `${contentDir}/releases`,
 		pattern: "*/*.md",
 		generateId: ({ entry }) => entry.replace(/\.md$/, ""),
 	}),
 	schema: z.strictObject({
 		title: text,
-		// The path is also the address, where "?", "#" and "%" have a meaning of their own.
-		audio: z.string().regex(/^\/audio\/[\w./-]+\.mp3$/, {
-			error: 'must look like "/audio/name.mp3", with only a-z, A-Z, 0-9, ".", "_" and "-" in names',
-		}),
-		/** Seconds. Shown until the browser has read the real duration. */
+		audio: audioPath("mp3"),
+		flac: audioPath("flac").optional(),
+		/** Seconds. */
 		duration: z.number().positive(),
 	}),
 });
 
-/** The body is the text of the news. */
 const news = defineCollection({
-	loader: glob({ base: "./src/content/news", pattern: "**/*.md" }),
+	loader: glob({ base: `${contentDir}/news`, pattern: "**/*.md" }),
 	schema: z.strictObject({ date }),
 });
 
 const photos = defineCollection({
 	loader: glob({
-		base: "./src/content/photos",
+		base: `${contentDir}/photos`,
 		pattern: "*/*.{yaml,yml}",
 		generateId: folderName,
 	}),

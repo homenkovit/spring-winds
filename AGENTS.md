@@ -12,14 +12,18 @@ The band's own website: listen to all the music and download it for free, withou
 
 ## Code
 
-- A component or layout with two or more files gets a folder: `Player/Player.astro`, its `Player.module.css` and its custom element `site-player.ts`. A single file stays flat. Import the file by name, without index files.
+- Code explains itself through names and structure. Comment only what is truly not obvious from it, such as a browser's quirk, a race or a link to another file, and say why, not what. Before writing a comment, try a better name.
+- A component or layout with two or more files gets a folder: `Header/Header.astro` and its `Header.module.css`. A single file stays flat. Import the file by name, without index files.
 - Styles live next to what they style, as CSS Modules. `src/styles/global.css` holds only colour variables, base type and element resets.
 - Units: `rem` for font sizes, vertical space around text and media queries; `px` for side margins, grid gaps, lines and icons, which must not take room from enlarged text. Boxes with text get `min-height`, not `height`. Check with the browser's font size at 32px.
-- Icons never go into component markup. One that keeps its own colours, like a platform's logo, is an SVG file next to its component, shown with `<img>`. Interface icons, which change colour, are `<symbol>`s in one shared SVG file, shown with `<use>` and coloured with `currentColor`. Serve that file from the site's own domain and do not inline it into pages: `<use>` does not work across domains, and one file is cached once. It appears with the first such icon.
+- `:hover` in the player only inside `@media (hover: hover)`: after a tap phones keep it until the next one.
+- Icons never go into component markup. One that keeps its own colours, like a platform's logo, is an SVG file next to its component, shown with `<img>`. Interface icons, which change colour, are `<symbol>`s in one shared SVG file, shown with `<use>` and coloured with `currentColor`. Serve that file from the site's own domain and do not inline it into pages: `<use>` does not work across domains, and one file is cached once. That file is `src/player/elements/Icon/icons.svg`, used through `icon()` next to it.
 - `src/pages` is routing, so files there that are not pages start with `_`: `_index.module.css`.
-- `src/content` is what the band publishes, `src/data` turns it into data for pages at build time. Browser code must not import from either: it gets the music from `src/player/catalog.ts`. How to add content is in [README.md](README.md#content).
-- Mark invented content with the word PLACEHOLDER.
-- `src/player` is logic without interface, plus the elements' base class. Elements read the stores and call the commands in `player.ts`; only that module writes to the stores.
+- `src/content` is what the band publishes, `src/data` turns it into data for pages at build time. Browser code must not import from either: `src/components/Player.astro` hands the music to the player. How to add content is in [README.md](README.md#content).
+- Mark invented content with the word PLACEHOLDER, except in `tests/site`, where everything is invented.
+- `src/player` is a part of its own, which may become a library: it must not import from the rest of the site or from Astro, and must not hold the band's name or the site's addresses. They come with the data. Why: [ADR 5](docs/adr/0005-player-apart-from-the-site.md).
+- The files right in `src/player` are logic without interface. Elements read the stores and call the commands in `player.ts`; only that module writes to the stores. They import each other with the `.ts` extension, so that Node can run their unit tests.
+- `src/player/elements` holds the blocks, for the player and for pages. A block's markup is a function from data in its `markup.ts`, which also runs at build time, so it must not touch the DOM. An `undefined` in it is an error, because it is mostly a CSS class with a typo: write `false` for what is absent. Its custom element is in a file of its own.
 - Navigation connects and disconnects custom elements many times. Extend `ConnectedElement` and subscribe through its `on` and `watch`, which clean up after themselves.
 - TypeScript stays on 6 until `@astrojs/check` supports 7.
 
@@ -27,4 +31,5 @@ The band's own website: listen to all the music and download it for free, withou
 
 - Every change: `pnpm lint`, `pnpm check:types`, `pnpm test:unit`.
 - Changes to the player, navigation, layout or scripts: also `pnpm test:e2e`. The continuity tests are the core requirement written as code: when one fails, fix the cause.
+- The browser tests build the site from the made-up releases in `tests/site` and never see `src/content`. Write tests against those releases. After a change in `src/content` run `pnpm build`, which checks the real content.
 - Safari and an iPhone with a locked screen are outside the tests. Ask the owner to try them after changes to playback.

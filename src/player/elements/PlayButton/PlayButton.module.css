@@ -1,0 +1,18 @@
+.round {
+	display: grid;
+	place-items: center;
+	width: var(--round-button-size, 56px);
+	height: var(--round-button-size, 56px);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: var(--round-button-icon, white);
+	background: var(--round-button, var(--dark));
+}
+
+@media (hover: hover) {
+	.round:hover {
+		background: var(--round-button-hover, var(--accent));
+		color: var(--dark);
+	}
+}

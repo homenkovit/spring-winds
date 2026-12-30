@@ -1,16 +1,17 @@
 ---
-import PlayButton from "../../components/PlayButton/PlayButton.astro";
-import ShuffleButton from "../../components/ShuffleButton/ShuffleButton.astro";
-import { type Release, releases } from "../../data/releases";
+import PlayButton from "../../components/PlayButton.astro";
+import ShuffleButton from "../../components/ShuffleButton.astro";
+import { catalog } from "../../data/releases";
 import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
+import type { CatalogRelease } from "../../player/catalog";
 import styles from "./_slug.module.css";
 
 export function getStaticPaths() {
-	return releases.map((release) => ({ params: { slug: release.slug }, props: { release } }));
+	return catalog.map((release) => ({ params: { slug: release.slug }, props: { release } }));
 }
 
 interface Props {
-	release: Release;
+	release: CatalogRelease;
 }
 
 const { release } = Astro.props;
@@ -21,15 +22,15 @@ const { release } = Astro.props;
 	description={`${release.title}, ${release.kind} by Spring Winds: listen and download.`}
 >
 	<h1>{release.title}</h1>
-	<p>{release.kind}, {release.date.slice(0, 4)}</p>
+	<p>{release.kind}, {release.year}</p>
 	<p class={styles.actions}>
-		<PlayButton release={release.slug} name={release.title} />
-		{release.tracks.length > 1 && <ShuffleButton release={release.slug} label="Shuffle" />}
+		<PlayButton releaseSlug={release.slug} name={release.title} />
+		{release.tracks.length > 1 && <ShuffleButton releaseSlug={release.slug} label="Shuffle" />}
 	</p>
 	<ol>
 		{release.tracks.map((track) => (
 			<li class={styles.track}>
-				<PlayButton release={release.slug} track={track.id} name={track.title} />
+				<PlayButton releaseSlug={release.slug} trackId={track.id} name={track.title} />
 				<span>{track.title}</span>
 			</li>
 		))}

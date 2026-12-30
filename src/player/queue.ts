@@ -1,12 +1,8 @@
-// Queue rules as pure functions: no audio, no DOM, so they can be tested on their own.
-
 export interface Queue {
 	/** Track ids in their natural order, kept to undo a shuffle. */
 	source: string[];
-	/** Track ids in playback order. */
 	order: string[];
 	index: number;
-	/** Set when the queue is one release, so playback can go on to the next one. */
 	release?: string;
 }
 
@@ -30,17 +26,14 @@ export function createQueue(source: string[], options: QueueOptions = {}): Queue
 	return { source, order: hasStart ? [startId, ...rest] : rest, index: 0, release };
 }
 
-/** Turns shuffle on or off without changing the current track. */
-export function setShuffled(queue: Queue, shuffled: boolean, random?: () => number): Queue {
+export function setShuffled(queue: Queue, shuffled: boolean): Queue {
 	return createQueue(queue.source, {
 		startId: queue.order[queue.index],
 		shuffled,
 		release: queue.release,
-		random,
 	});
 }
 
-/** Returns null when the queue is over. */
 export function advance(queue: Queue, wrap: boolean): Queue | null {
 	if (queue.index + 1 < queue.order.length) return { ...queue, index: queue.index + 1 };
 	return wrap ? { ...queue, index: 0 } : null;
@@ -48,6 +41,13 @@ export function advance(queue: Queue, wrap: boolean): Queue | null {
 
 export function stepBack(queue: Queue): Queue | null {
 	return queue.index > 0 ? { ...queue, index: queue.index - 1 } : null;
+}
+
+export function keepTracks(queue: Queue, exists: (id: string) => boolean): Queue | null {
+	const current = queue.order[queue.index];
+	if (current === undefined || !exists(current)) return null;
+	const order = queue.order.filter(exists);
+	return { ...queue, source: queue.source.filter(exists), order, index: order.indexOf(current) };
 }
 
 function shuffle(ids: string[], random: () => number): string[] {

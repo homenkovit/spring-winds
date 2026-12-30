@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advance, createQueue, setShuffled, stepBack } from "./queue.ts";
+import { advance, createQueue, keepTracks, setShuffled, stepBack } from "./queue.ts";
 
 const ids = ["a", "b", "c", "d"];
 
@@ -21,10 +21,9 @@ test("does not step back before the first track", () => {
 	assert.equal(stepBack(createQueue(ids, { startId: "b" }))?.index, 0);
 });
 
-test("shuffle keeps every track once and the chosen one first", () => {
-	const queue = createQueue(ids, { startId: "c", shuffled: true });
-	assert.equal(queue.order[0], "c");
-	assert.deepEqual([...queue.order].sort(), ids);
+test("shuffle mixes the tracks, keeps each once and the chosen one first", () => {
+	const queue = createQueue(ids, { startId: "c", shuffled: true, random: () => 0 });
+	assert.deepEqual(queue.order, ["c", "b", "d", "a"]);
 });
 
 test("switching shuffle on and off keeps the current track and restores the order", () => {
@@ -34,4 +33,19 @@ test("switching shuffle on and off keeps the current track and restores the orde
 	assert.deepEqual(restored.order, ids);
 	assert.equal(restored.index, 1);
 	assert.equal(restored.release, "r");
+});
+
+test("tracks that are gone leave the queue, and the current one stays current", () => {
+	const queue = createQueue(ids, { startId: "c", release: "x" });
+	const kept = keepTracks(queue, (id) => id !== "a");
+	assert.deepEqual(kept, {
+		source: ["b", "c", "d"],
+		order: ["b", "c", "d"],
+		index: 1,
+		release: "x",
+	});
+	assert.equal(
+		keepTracks(queue, (id) => id !== "c"),
+		null,
+	);
 });

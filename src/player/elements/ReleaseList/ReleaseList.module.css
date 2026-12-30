@@ -1,0 +1,55 @@
+.list {
+	display: grid;
+	gap: 64px;
+}
+
+.list[data-view="tiles"] {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+	gap: 32px 20px;
+}
+
+@media (width >= 68.75rem) {
+	.list {
+		gap: 100px;
+	}
+}
+
+.switch {
+	display: flex;
+	border-radius: 2px;
+	background: var(--dark);
+}
+
+.option {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	min-width: 0;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	color: rgb(255 255 255 / 65%);
+	background: none;
+}
+
+.mark {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+}
+
+.option[aria-pressed="true"] {
+	color: white;
+}
+
+@media (hover: hover) {
+	.option:hover {
+		color: white;
+	}
+}
+
+.option[aria-pressed="true"] .mark {
+	background: var(--grey);
+}

@@ -1,0 +1,802 @@
+/*
+ * Three looks of the same markup: the small bar of phones and tablets, the same bar open to the
+ * full screen (data-expanded), and the bar of wide screens. An open window hides the full screen
+ * look, and it comes back when the window closes.
+ */
+.player {
+	--quiet: #b9b2be;
+	--track: #6f6f6f;
+	--fill: white;
+}
+
+:root {
+	--panel: #1e1029;
+}
+
+/*
+ * Safari on iPhone does not draw fixed elements under its address bar, only the page. So while the
+ * player covers the screen, the page behind it is empty and dark.
+ */
+:root:has(.player:is([data-expanded], [data-window])) {
+	overflow: hidden;
+	background: var(--dark);
+}
+
+:has(> .player:is([data-expanded], [data-window])) > [inert] {
+	visibility: hidden;
+}
+
+/* A sheet that a finger pulls down shows the page it leads to. The lyrics lead to the song. */
+:has(> .player [data-pulled]:not([data-window="lyrics"])) > [inert] {
+	visibility: visible;
+}
+
+.bar {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 3;
+	box-sizing: border-box;
+	display: grid;
+	grid-template: "now buttons" auto "progress progress" auto / minmax(0, 1fr) auto;
+	gap: 8px 12px;
+	padding: 12px var(--page-gutter) max(8px, env(safe-area-inset-bottom));
+	font-size: 1rem;
+	line-height: 1.3;
+	color: white;
+	background: var(--dark);
+}
+
+:where(.bar button) {
+	padding: 0;
+	border: 0;
+	color: inherit;
+	background: none;
+}
+
+:where(.bar) :focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.player[data-pointer] :focus-visible {
+	outline: none;
+}
+
+.now {
+	grid-area: now;
+	min-width: 0;
+}
+
+.open {
+	display: flex;
+	gap: 8px;
+	width: 100%;
+	text-align: start;
+}
+
+.open:disabled {
+	cursor: default;
+}
+
+.cover {
+	flex: none;
+	width: 68px;
+	height: 68px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: #251a2f;
+}
+
+.cover img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.cover img[hidden] {
+	display: none;
+}
+
+.names {
+	display: grid;
+	align-content: start;
+	gap: 0.2rem;
+	min-width: 0;
+}
+
+.release,
+.track {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.release {
+	font-weight: 500;
+}
+
+.release:not(:has([data-release]:not(:empty))) {
+	display: none;
+}
+
+.track {
+	font-size: 0.9375rem;
+	font-weight: 300;
+}
+
+@media (hover: hover) {
+	.open:enabled:hover .release {
+		color: var(--accent);
+	}
+}
+
+.buttons {
+	grid-area: buttons;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.icon,
+.mode,
+.toggle,
+.collapse {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+}
+
+.icon,
+.mode {
+	position: relative;
+	color: var(--quiet);
+}
+
+.secondary {
+	display: none;
+}
+
+.icon:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+@media (hover: hover) {
+	.icon:enabled:hover,
+	.mode:hover {
+		color: white;
+	}
+}
+
+.icon[aria-expanded="true"],
+.mode[aria-pressed="true"] {
+	color: var(--accent);
+}
+
+/* Not by colour alone. */
+.mode[aria-pressed="true"]::after {
+	content: "";
+	position: absolute;
+	bottom: 2px;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.repeatOne,
+[data-repeat="one"] .repeatAll {
+	display: none;
+}
+
+[data-repeat="one"] .repeatOne {
+	display: block;
+}
+
+.toggle {
+	position: relative;
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	color: var(--dark);
+	background: white;
+}
+
+@media (hover: hover) {
+	.toggle:hover {
+		background: var(--accent);
+	}
+}
+
+/* The delay keeps short loads from flashing. */
+.player[data-status="loading"] .toggle::after {
+	content: "";
+	position: absolute;
+	inset: -5px;
+	border: 3px solid transparent;
+	border-top-color: var(--accent);
+	border-radius: 50%;
+	animation:
+		appear 0.01s 0.4s backwards,
+		spin 1s linear infinite;
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes spin {
+	to {
+		rotate: 1turn;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.player[data-status="loading"] .toggle::after {
+		animation-duration: 0.01s, 4s;
+	}
+}
+
+.progress {
+	grid-area: progress;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--quiet);
+}
+
+.remaining {
+	text-align: end;
+}
+
+/* The line is thin, but the area that takes a finger is taller. */
+.slider {
+	--line: 4px;
+	appearance: none;
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	height: 20px;
+	margin: -6px 0;
+	padding: 0;
+	border-radius: 4px;
+	background: none;
+	cursor: pointer;
+}
+
+.progress .slider {
+	grid-column: 1 / -1;
+	order: -1;
+}
+
+.slider:disabled {
+	cursor: default;
+}
+
+.slider::-webkit-slider-runnable-track {
+	height: var(--line);
+	border-radius: var(--line);
+	background: linear-gradient(
+		to right,
+		var(--fill) var(--progress, 0%),
+		var(--track) var(--progress, 0%)
+	);
+}
+
+.slider::-webkit-slider-thumb {
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	margin-top: calc((var(--line) - 18px) / 2);
+	border: 0;
+	border-radius: 50%;
+	background: white;
+	opacity: var(--thumb-opacity, 0);
+}
+
+.slider::-moz-range-track {
+	height: var(--line);
+	border-radius: var(--line);
+	background: var(--track);
+}
+
+.slider::-moz-range-progress {
+	height: var(--line);
+	border-radius: var(--line);
+	background: var(--fill);
+}
+
+.slider::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	border: 0;
+	border-radius: 50%;
+	background: white;
+	opacity: var(--thumb-opacity, 0);
+}
+
+.slider:enabled:is(:active, :focus-visible) {
+	--fill: var(--accent);
+	--thumb-opacity: 1;
+}
+
+@media (hover: hover) {
+	.slider:enabled:hover {
+		--fill: var(--accent);
+		--thumb-opacity: 1;
+	}
+}
+
+.message {
+	position: absolute;
+	bottom: 100%;
+	left: var(--page-gutter);
+	padding: 0.4rem 12px;
+	border-radius: 4px 4px 0 0;
+	font-size: 0.9375rem;
+	color: var(--dark);
+	background: var(--accent);
+}
+
+.message:empty {
+	display: none;
+}
+
+.trackExtras {
+	display: flex;
+}
+
+.trackExtras[hidden] {
+	display: none;
+}
+
+.collapse,
+.releases,
+.extras,
+.kind,
+.edge {
+	display: none;
+}
+
+@media (width < 68.75rem) {
+	.volume {
+		display: none;
+	}
+
+	.player:is([data-status="playing"], [data-status="loading"]) .progress {
+		--fill: var(--accent);
+	}
+
+	/* The timeline is that of the open window, see PlayerWindows.module.css. */
+	@supports (animation-timeline: scroll()) and (timeline-scope: --window-scroll) {
+		.player[data-window] {
+			timeline-scope: --window-scroll;
+		}
+
+		.player[data-window] .bar {
+			/* Not the shorthand: the build would put the timeline into it, which browsers reject. */
+			animation-name: bar-shadow;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: --window-scroll;
+			animation-range: calc(100% - 32px) 100%;
+		}
+	}
+
+	/*
+	 * Safari on iPhone colors the strip under its address bar like the fixed element at the edge. In
+	 * a view transition it finds none and keeps the last color, but only while the element that gave
+	 * it is still there. So this one never goes away. Most of the time it is hidden behind the bar.
+	 */
+	.edge {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 2;
+		display: block;
+		height: 12px;
+		background: var(--dark);
+		pointer-events: none;
+	}
+
+	/*
+	 * Safari looks at the color again only when a fixed element comes or goes. This one is empty and
+	 * comes when a transition is over.
+	 */
+	:root:not([data-player-motion]) .edge::after {
+		content: "";
+		position: fixed;
+	}
+
+	/*
+	 * An element as large as the screen does not change the color, so over the song this one does it.
+	 * It has to be a real element, as wide as the screen and more than 10px high.
+	 */
+	.player[data-expanded] .edge {
+		z-index: 4;
+		background: var(--panel);
+	}
+
+	.player[data-expanded] .bar {
+		/* The gap keeps the strip with the clock dark, or the round corners would not show. */
+		inset: 8px 0 0;
+		padding-top: 4px;
+		border-radius: 20px 20px 0 0;
+		grid-template:
+			"collapse" max-content
+			"now" max-content
+			"extras" max-content
+			"progress" max-content
+			"buttons" max-content
+			"releases" max-content
+			/ min(100%, 28rem);
+		align-content: start;
+		justify-content: center;
+		gap: 16px;
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		background: var(--panel);
+
+		& .collapse {
+			grid-area: collapse;
+			justify-self: center;
+			display: grid;
+			width: 100vw;
+		}
+
+		& .collapse:focus-visible {
+			outline-offset: -4px;
+		}
+
+		/* So that "Open releases" can stand under the buttons. */
+		& .now {
+			display: contents;
+		}
+
+		& .releases {
+			grid-area: releases;
+			display: flex;
+			align-items: center;
+			justify-self: center;
+			gap: 10px;
+			margin-top: -12px;
+			font-size: 1rem;
+		}
+
+		@media (hover: hover) {
+			& .releases:hover {
+				color: var(--accent);
+			}
+		}
+
+		& .open {
+			grid-area: now;
+			flex-direction: column;
+			gap: 24px;
+		}
+
+		& .cover {
+			align-self: center;
+			/* On a low screen only the cover gets smaller. 24.75rem is the height of the rest. */
+			width: min(100%, max(100svh - 24.75rem, 9rem));
+			height: auto;
+			aspect-ratio: 1;
+			border-radius: 6px;
+		}
+
+		& .release,
+		& .track {
+			overflow: visible;
+			white-space: normal;
+		}
+
+		& .track {
+			order: -1;
+			font-size: 1.625rem;
+			font-weight: 700;
+			line-height: 1.2;
+		}
+
+		& .release {
+			font-size: 1.25rem;
+			font-weight: 300;
+		}
+
+		& .kind {
+			display: inline;
+		}
+
+		& .extras {
+			grid-area: extras;
+			display: block;
+		}
+
+		& .trackExtras {
+			flex-direction: row-reverse;
+			justify-content: space-between;
+			margin-inline: -10px;
+		}
+
+		& .trackExtras .icon {
+			color: white;
+		}
+
+		& .buttons {
+			/* In reach on a screen too low for everything. */
+			position: sticky;
+			bottom: 0;
+			z-index: 1;
+			margin-inline: -10px;
+			background: inherit;
+			gap: clamp(0px, 3vw, 16px);
+			padding-block: 4px 8px;
+		}
+
+		& .secondary {
+			display: grid;
+		}
+
+		/* Large text does not make these larger, or the row would not fit on a phone. */
+		& .buttons button {
+			min-width: 0;
+			min-height: 0;
+		}
+
+		& .message {
+			inset: 76px auto auto 50%;
+			translate: -50%;
+			border-radius: 4px;
+		}
+	}
+}
+
+@media (width >= 68.75rem) {
+	.bar {
+		grid-template:
+			"now buttons extras" auto
+			"now progress extras" auto
+			/ minmax(0, 1fr) minmax(24rem, 36rem) minmax(0, 1fr);
+		align-content: center;
+		gap: 4px 24px;
+		min-height: 124px;
+		padding: 0;
+	}
+
+	.now {
+		position: relative;
+		align-self: stretch;
+	}
+
+	.open {
+		gap: 16px;
+		height: 100%;
+	}
+
+	.cover {
+		width: 124px;
+		height: 124px;
+		border-radius: 0;
+	}
+
+	/* The room below is for "Open releases". */
+	.names {
+		padding: 1.1rem 0 2.75rem;
+	}
+
+	.track {
+		font-size: 1rem;
+	}
+
+	.releases {
+		position: absolute;
+		bottom: 0.35rem;
+		left: 140px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 0.875rem;
+		white-space: nowrap;
+		color: var(--quiet);
+	}
+
+	@media (hover: hover) {
+		.releases:hover {
+			color: white;
+		}
+	}
+
+	.releases[aria-expanded="true"] {
+		color: var(--accent);
+	}
+
+	.secondary {
+		display: grid;
+	}
+
+	.buttons {
+		gap: 8px;
+	}
+
+	.toggle {
+		margin-inline: 8px;
+	}
+
+	.progress {
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 14px;
+		font-size: 1.0625rem;
+	}
+
+	.slider {
+		--line: 8px;
+		margin: 0;
+	}
+
+	.progress .slider {
+		grid-column: auto;
+		order: 0;
+	}
+
+	.elapsed,
+	.remaining {
+		min-width: 3.25rem;
+	}
+
+	.elapsed {
+		text-align: end;
+	}
+
+	.remaining {
+		text-align: start;
+	}
+
+	.extras {
+		grid-area: extras;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 16px;
+		/* Here and not on the bar, or the buttons would not be in the middle. */
+		padding-inline-end: 32px;
+	}
+
+	.volume {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 182px;
+		color: var(--quiet);
+	}
+
+	.volume svg {
+		flex: none;
+	}
+}
+
+@media (width >= 68.75rem) and (height < 50rem) {
+	.bar {
+		/* 764px is for the buttons at the right, twice, so that the middle stays in the middle. */
+		grid-template-columns: minmax(0, 1fr) minmax(24rem, min(36rem, 100% - 764px)) minmax(0, 1fr);
+		min-height: 96px;
+	}
+
+	/* Here and not on the bar, where the cover reaches the edges. */
+	.buttons {
+		padding-top: 12px;
+	}
+
+	.progress {
+		padding-bottom: 12px;
+	}
+
+	.cover {
+		width: 96px;
+		height: 96px;
+	}
+
+	.names {
+		align-content: center;
+		padding: 0;
+	}
+
+	.toggle {
+		width: 44px;
+		height: 44px;
+	}
+
+	.extras {
+		/* With room for "Open releases", which grows with the text like every button. */
+		padding-inline-end: calc(28px + max(44px, 2.75rem));
+	}
+
+	/* "Open releases" stands at the right end of the bar, not under the names. */
+	.now {
+		position: static;
+	}
+
+	.releases {
+		inset: 0 20px 0 auto;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		margin-block: auto;
+	}
+
+	/* Not hidden from screen readers. */
+	.releasesLabel {
+		position: absolute;
+		right: 0;
+		bottom: calc(100% + 4px);
+		padding: 0.3rem 10px;
+		border-radius: 4px;
+		color: var(--dark);
+		background: var(--accent);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.releases:focus-visible .releasesLabel {
+		opacity: 1;
+	}
+
+	@media (hover: hover) {
+		.releases:hover .releasesLabel {
+			opacity: 1;
+		}
+	}
+}
+
+/* iOS does not let a page change the volume, and touch devices have their own buttons for it. */
+@media (hover: none) {
+	.volume {
+		display: none;
+	}
+}
+
+@keyframes bar-shadow {
+	from {
+		box-shadow: 0 -4px 16px rgb(0 0 0 / 50%);
+	}
+
+	to {
+		box-shadow: 0 -4px 16px transparent;
+	}
+}
+
+/* The parts that move, see motion.css. */
+:root[data-player-motion] {
+	& .bar {
+		view-transition-name: player-bar;
+	}
+
+	& .player dialog {
+		view-transition-name: player-window;
+	}
+
+	& .cover {
+		view-transition-name: player-cover;
+	}
+
+	& .names {
+		view-transition-name: player-names;
+	}
+
+	& .toggle {
+		view-transition-name: player-toggle;
+	}
+
+	& .progress {
+		view-transition-name: player-progress;
+	}
+
+	/* Chrome would draw the button larger with the turning ring around it. */
+	& .toggle::after {
+		content: none;
+	}
+}

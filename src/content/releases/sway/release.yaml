@@ -2,3 +2,7 @@ title: Sway
 kind: EP
 date: "2019-01-01" # PLACEHOLDER: only the year comes from the mockups
 cover: ./cover.jpg
+# PLACEHOLDER: archives without music
+archives:
+  mp3: /audio/test/archive-mp3.zip
+  flac: /audio/test/archive-flac.zip

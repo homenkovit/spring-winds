@@ -1,0 +1,32 @@
+---
+import { catalog } from "../data/releases";
+import { playerClass, playerContents } from "../player/elements/Player/markup";
+
+// A title with "</script>" in it must not end the element.
+const catalogJson = JSON.stringify(catalog).replaceAll("<", "\\u003c");
+---
+
+{/* In every page, so that music starts on the first click, without a request. */}
+<script type="application/json" id="catalog" is:inline set:html={catalogJson} />
+
+{/* biome-ignore lint/a11y/useSemanticElements: a custom element cannot be a <section> */}
+<site-player
+	class={playerClass}
+	transition:persist="player"
+	role="region"
+	aria-label="Player"
+	set:html={String(playerContents())}
+/>
+
+<script>
+	import "../player/elements/Player/player-windows";
+	import "../player/elements/Player/site-player";
+	import { setReleases } from "../player/player";
+
+	const readCatalog = () =>
+		setReleases(JSON.parse(document.getElementById("catalog")?.textContent ?? "[]"));
+
+	readCatalog();
+	// A page may know a release that was published after the first one was opened.
+	document.addEventListener("astro:after-swap", readCatalog);
+</script>

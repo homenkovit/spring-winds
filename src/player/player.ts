@@ -1,5 +1,6 @@
-import { allTracks, findRelease, releases } from "./catalog";
-import { createQueue, type Queue, setShuffled, stepBack } from "./queue";
+import { $releases, type CatalogRelease, findRelease, findTrack, setCatalog } from "./catalog.ts";
+import { createQueue, keepTracks, type Queue, setShuffled, stepBack } from "./queue.ts";
+import { readSaved, save } from "./saved.ts";
 import {
 	$nextQueue,
 	$queue,
@@ -11,15 +12,25 @@ import {
 	$volume,
 	type Repeat,
 	releaseQueue,
-} from "./store";
+} from "./store.ts";
 
 // This element is never added to the page. The router replaces the document's contents on
 // navigation, and this is what keeps the sound out of its reach.
 const audio = new Audio();
-audio.preload = "metadata";
+// Files are asked for only when they play: a restored track must not cost a request on every visit.
+audio.preload = "none";
 
 const RESTART_THRESHOLD = 3;
+let hasNewerStateToSave = false;
 const NEXT_REPEAT: Record<Repeat, Repeat> = { off: "all", all: "one", one: "off" };
+
+let restored = false;
+
+export function setReleases(newestFirst: CatalogRelease[]) {
+	setCatalog(newestFirst);
+	if (!restored) restore();
+	restored = true;
+}
 
 export function playRelease(slug: string, trackId?: string) {
 	const release = findRelease(slug);
@@ -35,7 +46,7 @@ export function shuffleAll() {
 	$shuffle.set(true);
 	start(
 		createQueue(
-			allTracks.map((track) => track.id),
+			$releases.get().flatMap((release) => release.tracks.map((track) => track.id)),
 			{ shuffled: true },
 		),
 	);
@@ -43,7 +54,7 @@ export function shuffleAll() {
 
 export function togglePlay() {
 	if (!$queue.get()) {
-		const latest = releases.at(0);
+		const latest = $releases.get().at(0);
 		if (latest) playRelease(latest.slug);
 	} else if (audio.paused || audio.error) {
 		resume();
@@ -72,6 +83,7 @@ export function previous() {
 }
 
 export function seek(seconds: number) {
+	hasNewerStateToSave = true;
 	audio.currentTime = seconds;
 	syncTime();
 }
@@ -82,6 +94,7 @@ export function setVolume(volume: number) {
 }
 
 export function toggleShuffle() {
+	hasNewerStateToSave = true;
 	const shuffled = !$shuffle.get();
 	$shuffle.set(shuffled);
 	const queue = $queue.get();
@@ -89,21 +102,27 @@ export function toggleShuffle() {
 }
 
 export function cycleRepeat() {
+	hasNewerStateToSave = true;
 	$repeat.set(NEXT_REPEAT[$repeat.get()]);
 }
 
 function start(queue: Queue) {
-	$queue.set(queue);
-	const track = $track.get();
-	if (!track) return;
-
-	audio.src = track.src;
-	$time.set({ current: 0, duration: track.duration });
-	updateMetadata();
-	play();
+	if (load(queue, 0)) play();
 }
 
-/** Goes on from where the sound stopped. */
+function load(queue: Queue, position: number): boolean {
+	$queue.set(queue);
+	const track = $track.get();
+	if (!track) return false;
+
+	audio.src = track.src;
+	// Also when it is 0: a restored position that was never played would pass on to this track.
+	audio.currentTime = position;
+	$time.set({ current: position, duration: track.duration });
+	updateMetadata();
+	return true;
+}
+
 function resume() {
 	const track = $track.get();
 	if (audio.error && track) {
@@ -116,6 +135,7 @@ function resume() {
 }
 
 function play() {
+	hasNewerStateToSave = true;
 	$status.set("loading");
 	audio.play().catch((error: DOMException) => {
 		// A newer track or a pause replaced this request.
@@ -153,11 +173,43 @@ audio.addEventListener("ended", () => {
 		return;
 	}
 	next();
-	// Nothing was left to play.
-	if (audio.paused) $status.set("paused");
+	if (!audio.paused) return;
+	// Nothing was left to play. The pause before this event saved the end of the track.
+	$status.set("paused");
+	remember();
 });
 
-// Lock screen, headphones and media keys.
+function restore() {
+	const saved = readSaved();
+	const queue = saved && keepTracks(saved.queue, (id) => findTrack(id) !== undefined);
+	if (!saved || !queue) return;
+
+	$shuffle.set(saved.shuffle);
+	$repeat.set(saved.repeat);
+	if (load(queue, saved.position)) $status.set("paused");
+}
+
+function remember() {
+	const queue = $queue.get();
+	if (!queue || !hasNewerStateToSave) return;
+	save({
+		queue,
+		position: audio.currentTime,
+		shuffle: $shuffle.get(),
+		repeat: $repeat.get(),
+	});
+	// A paused tab has nothing newer from here on, and another one may play in the meantime.
+	if (audio.paused) hasNewerStateToSave = false;
+}
+
+// Phones may close a hidden page without a word, so the last chance is when it gets hidden. With
+// the screen locked the music goes on, so new tracks and pauses count too.
+window.addEventListener("pagehide", remember);
+document.addEventListener("visibilitychange", () => {
+	if (document.hidden) remember();
+});
+audio.addEventListener("playing", remember);
+audio.addEventListener("pause", remember);
 
 function updateMetadata() {
 	const track = $track.get();
@@ -165,7 +217,7 @@ function updateMetadata() {
 	const { cover } = track.release;
 	navigator.mediaSession.metadata = new MediaMetadata({
 		title: track.title,
-		artist: "Spring Winds",
+		artist: track.release.artist,
 		album: track.release.title,
 		artwork: [{ src: cover.src, sizes: `${cover.size}x${cover.size}`, type: "image/jpeg" }],
 	});
@@ -179,15 +231,22 @@ function updatePosition() {
 	});
 }
 
+function updateNextAction() {
+	navigator.mediaSession.setActionHandler("nexttrack", $nextQueue.get() ? next : null);
+}
+
 if ("mediaSession" in navigator) {
 	const { mediaSession } = navigator;
-	mediaSession.setActionHandler("play", resume);
-	mediaSession.setActionHandler("pause", () => audio.pause());
-	mediaSession.setActionHandler("previoustrack", previous);
-	$nextQueue.subscribe((following) => {
-		mediaSession.setActionHandler("nexttrack", following ? next : null);
-	});
-	mediaSession.setActionHandler("seekto", ({ seekTime }) => {
-		if (seekTime !== undefined) seek(seekTime);
+	$nextQueue.listen(updateNextAction);
+	// Safari on iPhone drops the actions that are set before any sound, and the lock screen then
+	// shows their buttons as disabled. So they are set each time the music starts.
+	audio.addEventListener("playing", () => {
+		mediaSession.setActionHandler("play", resume);
+		mediaSession.setActionHandler("pause", () => audio.pause());
+		mediaSession.setActionHandler("previoustrack", previous);
+		mediaSession.setActionHandler("seekto", ({ seekTime }) => {
+			if (seekTime !== undefined) seek(seekTime);
+		});
+		updateNextAction();
 	});
 }

@@ -1,0 +1,397 @@
+/*
+ * Colours come from the text around the item, so it fits a light and a dark background. A dark one
+ * also sets --highlight, --row-hover and --detail.
+ */
+.item {
+	position: relative;
+	--line: color-mix(in srgb, currentColor 40%, transparent);
+	--quiet: color-mix(in srgb, currentColor 68%, transparent);
+	--current: var(--highlight, var(--violet));
+	/* A 24px drawing inside a button that grows with the text, but not past the margin of a phone. */
+	--icon-overhang: max(-16px, (24px - max(44px, 2.75rem)) / 2);
+}
+
+.head {
+	display: grid;
+	gap: 16px;
+}
+
+.cover {
+	position: relative;
+}
+
+.cover img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 4px;
+	transition: filter 0.15s;
+}
+
+.play {
+	--round-button: white;
+	--round-button-hover: white;
+	--round-button-icon: var(--dark);
+	--round-button-size: 72px;
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+}
+
+.play button {
+	box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+	transition-property: width, height;
+	transition-duration: 0.15s;
+}
+
+/* The whole cover plays. A transform on the button would shrink this area to the button. */
+.play button::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+/* Tells the button itself from the rest of the cover. */
+.disc {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+}
+
+@media (hover: hover) {
+	.cover:hover img,
+	[data-view="tiles"] .head:has(.link:hover) img {
+		filter: brightness(0.7);
+	}
+
+	.play:has(.disc:hover) {
+		--round-button-size: 78px;
+	}
+}
+
+.title {
+	margin: 0;
+	font-size: 1.625rem;
+}
+
+.title a {
+	text-decoration: none;
+}
+
+@media (hover: hover) {
+	.title a:hover {
+		color: var(--current);
+	}
+}
+
+.kind,
+.summary {
+	margin: 0.25rem 0 0;
+	font-size: 1.25rem;
+}
+
+.summary {
+	font-size: 1.125rem;
+	color: var(--quiet);
+}
+
+.links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.link {
+	display: block;
+	padding: 0.4rem 10px;
+	border-radius: 1.2rem;
+	font-size: 1rem;
+	font-weight: 500;
+	text-decoration: none;
+	color: var(--pill-text, var(--light));
+	background: var(--pill, var(--dark));
+}
+
+@media (hover: hover) {
+	.link:hover {
+		color: var(--pill-hover-text, var(--accent));
+		background: var(--pill-hover, var(--dark));
+	}
+}
+
+.link:active {
+	color: var(--pill-hover-text, var(--violet));
+}
+
+.icon {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	background: none;
+}
+
+.actions {
+	display: flex;
+	gap: 8px;
+	margin: 0.5rem var(--icon-overhang) 0;
+}
+
+.onlyTile {
+	display: none;
+}
+
+.track download-button {
+	margin-inline-end: var(--icon-overhang);
+}
+
+@media (hover: hover) {
+	.icon:hover {
+		color: var(--current);
+	}
+}
+
+.tracks {
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.track {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border-bottom: 1px solid var(--line);
+}
+
+@media (hover: hover) {
+	.track:hover {
+		border-color: currentColor;
+	}
+}
+
+.track:has([data-current]) {
+	border-color: var(--current);
+}
+
+.track play-button {
+	flex: 1;
+	min-width: 0;
+}
+
+.trackButton {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 4.5rem;
+	padding: 0.5rem 0;
+	border: 0;
+	font-size: 1.125rem;
+	text-align: start;
+	color: inherit;
+	background: none;
+}
+
+@media (hover: hover) {
+	.trackButton:hover {
+		color: var(--row-hover, inherit);
+	}
+}
+
+[data-current] > .trackButton {
+	color: var(--current);
+}
+
+.number {
+	flex: none;
+	display: grid;
+	place-items: center;
+	min-width: 1.75rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--detail, var(--quiet));
+}
+
+[data-current] .number {
+	color: inherit;
+}
+
+.trackIcon,
+[data-current] .index {
+	display: none;
+}
+
+[data-current] .trackIcon {
+	display: block;
+}
+
+@media (hover: hover) {
+	.trackButton:hover .number {
+		color: inherit;
+	}
+
+	.trackButton:hover .index {
+		display: none;
+	}
+
+	.trackButton:hover .trackIcon {
+		display: block;
+	}
+}
+
+.trackTitle {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+.duration {
+	display: none;
+	min-width: 3.25rem;
+	font-size: 1.125rem;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	color: var(--detail, var(--quiet));
+}
+
+.track:has([data-current]) .duration {
+	color: var(--detail, var(--current));
+}
+
+/* A release opened in the player: on a phone a large cover would hide its songs. */
+@media (width < 37.5rem) {
+	[data-view="alone"] .head {
+		grid-template: auto auto auto 1fr / 132px minmax(0, 1fr);
+		gap: 0 16px;
+	}
+
+	[data-view="alone"] .cover {
+		grid-row: 1 / span 4;
+		align-self: start;
+	}
+
+	[data-view="alone"] .play {
+		--round-button-size: 52px;
+	}
+
+	[data-view="alone"] .info {
+		display: contents;
+	}
+
+	[data-view="alone"] .title {
+		overflow-wrap: anywhere;
+	}
+
+	[data-view="alone"] .actions {
+		grid-area: 4 / 2;
+		align-self: end;
+	}
+
+	[data-view="alone"] .links {
+		grid-area: 5 / 1 / auto / -1;
+	}
+}
+
+@media (width >= 37.5rem) {
+	.head {
+		grid-template-columns: 274px 1fr;
+		gap: 20px;
+	}
+
+	.info {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.links {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.actions {
+		margin-top: auto;
+	}
+
+	.track {
+		padding-inline: 14px 20px;
+	}
+
+	.track download-button {
+		margin-inline-end: 0;
+	}
+
+	.trackButton {
+		min-height: 5.75rem;
+		font-size: 1.5rem;
+	}
+
+	.duration {
+		display: block;
+	}
+}
+
+[data-view="tiles"] .head {
+	grid-template-columns: 1fr;
+}
+
+[data-view="tiles"] :is(.summary, .tracks) {
+	display: none;
+}
+
+[data-view="tiles"] .title a {
+	display: block;
+}
+
+[data-view="tiles"] .year {
+	display: block;
+	margin-top: 0.25rem;
+	font-size: 1.125rem;
+	color: var(--quiet);
+}
+
+[data-view="tiles"] .actions {
+	display: flex;
+	justify-content: end;
+}
+
+[data-view="tiles"] .item {
+	container-type: inline-size;
+}
+
+/* On the cover, unless the text is so large that the links would hide the play button. */
+@container (width >= 17rem) {
+	[data-view="tiles"] .links {
+		position: absolute;
+		inset: 16px 16px auto;
+		flex-direction: column;
+		align-items: flex-start;
+		width: fit-content;
+		margin: 0;
+	}
+
+	[data-view="tiles"] .info {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 16px;
+	}
+
+	[data-view="tiles"] .title {
+		grid-column: 1 / -1;
+	}
+
+	[data-view="tiles"] .actions {
+		grid-area: 2 / 2;
+		align-self: end;
+		margin-block: 0 -8px;
+	}
+}

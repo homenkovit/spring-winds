@@ -3,34 +3,49 @@
 	--page-gutter: 16px;
 	/* The part of the header that stays on the screen on phones. */
 	--header-stuck: 8.375rem;
-	--player-room: 14rem;
-	/* What gets focus must not hide under the header or the player. */
+	/* The bar, as tall as its text makes it. */
+	--player-room: calc(28px + max(8px, env(safe-area-inset-bottom)) + max(68px, 2.8rem) + 1.1rem);
 	scroll-padding-block: var(--header-stuck) var(--player-room);
 }
 
 .body {
-	/* Room for the fixed player. */
-	padding-bottom: var(--player-room);
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	min-height: 100svh;
 }
 
 .main {
-	padding: 2.5rem var(--page-gutter);
+	flex: 1 0 auto;
+	--space: 2.5rem;
+	padding: var(--space) var(--page-gutter) calc(var(--space) + var(--player-room));
+	background: var(--light);
 }
 
 @media (width >= 37.5rem) {
 	.page {
 		--page-gutter: 40px;
 		--header-stuck: 0rem;
-		--player-room: 11rem;
 	}
 }
 
 @media (width >= 68.75rem) {
 	.page {
 		--page-gutter: 140px;
+		--player-room: 124px;
 	}
 
 	.main {
-		padding-block: 5rem;
+		--space: 5rem;
+	}
+}
+
+@media (width >= 68.75rem) and (height < 50rem) {
+	.page {
+		--player-room: max(96px, 4.15rem + 28px);
+	}
+
+	.main {
+		padding-top: 3rem;
 	}
 }
