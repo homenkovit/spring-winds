@@ -56,11 +56,11 @@ export const releaseData = (
 			byArtist,
 			sameAs: links,
 			numTracks: release.tracks.length,
-			track: release.tracks.map(({ title, duration, lyrics, language = "en" }, index) => ({
+			track: release.tracks.map(({ title, audio, lyrics, language = "en" }, index) => ({
 				"@type": "MusicRecording",
 				position: index + 1,
 				name: title,
-				duration: `PT${Math.round(duration)}S`,
+				duration: `PT${Math.round(audio.duration)}S`,
 				inLanguage: lyrics === "" ? undefined : language,
 				isAccessibleForFree: true,
 				url,

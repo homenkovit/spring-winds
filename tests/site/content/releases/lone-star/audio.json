@@ -1,0 +1,11 @@
+{
+	"tracks": {
+		"01-lone-star": {
+			"duration": 20,
+			"opus": "/audio/lone-star.mp4",
+			"mp3": "/audio/lone-star.mp3",
+			"flac": "/audio/lone-star.flac",
+			"wav": "/audio/lone-star.wav"
+		}
+	}
+}

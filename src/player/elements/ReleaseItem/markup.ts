@@ -87,7 +87,7 @@ const actions = (release: CatalogRelease) => {
 			${
 				archives !== undefined &&
 				downloadButton({
-					files: { artist, title, ...archives, zip: true },
+					files: { artist, title, urls: archives, zip: true },
 					class: styles.icon,
 				})
 			}
@@ -95,8 +95,8 @@ const actions = (release: CatalogRelease) => {
 	`;
 };
 
-const trackDownload = ({ artist }: CatalogRelease, { title, src, flac }: CatalogTrack) =>
-	downloadButton({ files: { artist, title, mp3: src, flac }, class: styles.icon });
+const trackDownload = ({ artist }: CatalogRelease, { title, downloads }: CatalogTrack) =>
+	downloadButton({ files: { artist, title, urls: downloads }, class: styles.icon });
 
 const trackItem = (
 	release: CatalogRelease,

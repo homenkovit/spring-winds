@@ -1,5 +1,5 @@
 import type { Track } from "../../catalog";
-import { type AudioFormat, downloadName } from "../../format";
+import { AUDIO_FORMATS, downloadName } from "../../format";
 import { $track } from "../../store";
 import { ConnectedElement } from "../connected-element";
 
@@ -14,17 +14,18 @@ class DownloadButton extends ConnectedElement {
 		if (this.dataset.follow === undefined) return;
 		this.watch($track, (track) => {
 			button.setAttribute("aria-label", `Download ${track?.title ?? "this track"}`);
-			this.#setLink("mp3", track, track?.src);
-			this.#setLink("flac", track, track?.flac);
+			this.#setLinks(track);
 		});
 	}
 
-	#setLink(format: AudioFormat, track?: Track, href?: string) {
-		const link = this.find<HTMLAnchorElement>(`[data-format="${format}"]`);
-		link.hidden = !href;
-		if (!track || !href) return;
-		link.href = href;
-		link.download = downloadName({ artist: track.release.artist, title: track.title }, format);
+	#setLinks(track?: Track) {
+		for (const format of AUDIO_FORMATS) {
+			const link = this.find<HTMLAnchorElement>(`[data-format="${format}"]`);
+			link.hidden = !track;
+			if (!track) continue;
+			link.href = track.downloads[format];
+			link.download = downloadName({ artist: track.release.artist, title: track.title }, format);
+		}
 	}
 }
 

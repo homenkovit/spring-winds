@@ -1,4 +1,11 @@
-import { $releases, type CatalogRelease, findRelease, findTrack, setCatalog } from "./catalog.ts";
+import {
+	$releases,
+	type CatalogRelease,
+	findRelease,
+	findTrack,
+	setCatalog,
+	type Track,
+} from "./catalog.ts";
 import { createQueue, keepTracks, type Queue, setShuffled, stepBack } from "./queue.ts";
 import { readSaved, save } from "./saved.ts";
 import {
@@ -28,6 +35,9 @@ function loadAhead() {
 	const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
 	if (!connection?.saveData) audio.preload = "auto";
 }
+
+const source = ({ sources }: Track) =>
+	(sources.find(({ type }) => audio.canPlayType(type) !== "") ?? sources[sources.length - 1]).src;
 
 const RESTART_THRESHOLD = 3;
 let hasNewerStateToSave = false;
@@ -125,7 +135,7 @@ function load(queue: Queue, position: number): boolean {
 	const track = $track.get();
 	if (!track) return false;
 
-	audio.src = track.src;
+	audio.src = source(track);
 	// Also when it is 0: a restored position that was never played would pass on to this track.
 	audio.currentTime = position;
 	$time.set({ current: position, duration: track.duration });
@@ -141,7 +151,7 @@ function resume() {
 	// A failed element never asks for its file again by itself either.
 	if (track && (audio.error || stuck)) {
 		const position = audio.currentTime;
-		audio.src = track.src;
+		audio.src = source(track);
 		audio.currentTime = position;
 	}
 	play();

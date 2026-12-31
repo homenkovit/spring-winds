@@ -1,10 +1,12 @@
 import { atom } from "nanostores";
+import type { Downloads } from "./format.ts";
 
 export interface CatalogTrack {
 	id: string;
 	title: string;
-	src: string;
-	flac?: string;
+	/** The same song in several formats, the best first. The last one is for every browser. */
+	sources: { src: string; type: string }[];
+	downloads: Downloads;
 	lyricsUrl?: string;
 	/** Of the lyrics, when it is not the language of the page. */
 	language?: string;
@@ -21,7 +23,8 @@ export interface CatalogRelease {
 	links: { label: string; href: string }[];
 	/** A square JPEG. */
 	cover: { src: string; size: number };
-	archives?: { mp3: string; flac: string };
+	/** ZIP files with the whole release. A single has none. */
+	archives?: Downloads;
 	tracks: CatalogTrack[];
 }
 

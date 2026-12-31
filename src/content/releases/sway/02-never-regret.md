@@ -1,8 +1,5 @@
 ---
 title: Never Regret
-audio: /audio/test/tone-2.mp3 # PLACEHOLDER: test tone
-flac: /audio/test/tone.flac # PLACEHOLDER: test tone
-duration: 20
 ---
 
 PLACEHOLDER lyrics, verse 1, line 1

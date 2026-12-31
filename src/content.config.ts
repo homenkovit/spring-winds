@@ -13,10 +13,11 @@ const date = z.iso.date({
 const folderName = ({ entry }: { entry: string }) => entry.split("/")[0];
 
 // The path is also the address, where "?", "#" and "%" have a meaning of their own.
-const audioPath = (extension: "mp3" | "flac" | "zip") =>
-	z.string().regex(new RegExp(`^/audio/[\\w./-]+\\.${extension}$`), {
-		error: `must look like "/audio/name.${extension}", with only a-z, A-Z, 0-9, ".", "_" and "-" in names`,
+const audioPath = (extension: string) =>
+	z.string().regex(new RegExp(`^(/audio/)?\\w[\\w./-]*\\.${extension}$`), {
+		error: `must look like "release/name.${extension}" or, for a file in "public", "/audio/name.${extension}", with only a-z, A-Z, 0-9, ".", "_" and "-" in names`,
 	});
+const zip = audioPath("zip");
 
 /** The file's name is the photo's part of the address, and `image()` does not keep it. */
 const withFileName = (photo: unknown) => {
@@ -39,7 +40,6 @@ const releases = defineCollection({
 			cover: image(),
 			spotify: z.url().optional(),
 			appleMusic: z.url().optional(),
-			archives: z.strictObject({ mp3: audioPath("zip"), flac: audioPath("zip") }).optional(),
 		}),
 });
 
@@ -52,15 +52,36 @@ const tracks = defineCollection({
 	}),
 	schema: z.strictObject({
 		title: text,
-		audio: audioPath("mp3"),
-		flac: audioPath("flac").optional(),
-		/** Seconds. */
-		duration: z.number().positive(),
 		/** Of the lyrics. */
 		language: z
 			.string()
 			.regex(/^[a-z]{2}$/, { error: 'must be a code such as "ru"' })
 			.optional(),
+	}),
+});
+
+/** Written by `pnpm music`. */
+const audio = defineCollection({
+	loader: glob({
+		base: `${contentDir}/releases`,
+		pattern: "*/audio.json",
+		generateId: folderName,
+	}),
+	schema: z.strictObject({
+		/** The files are only on the computer that made them. */
+		notUploaded: z.literal(true).optional(),
+		tracks: z.record(
+			z.string(),
+			z.strictObject({
+				/** Seconds. */
+				duration: z.number().positive(),
+				opus: audioPath("mp4"),
+				mp3: audioPath("mp3"),
+				flac: audioPath("flac"),
+				wav: audioPath("wav"),
+			}),
+		),
+		archives: z.strictObject({ mp3: zip, flac: zip, wav: zip }).optional(),
 	}),
 });
 
@@ -89,4 +110,4 @@ const photos = defineCollection({
 		}),
 });
 
-export const collections = { releases, tracks, news, photos };
+export const collections = { releases, tracks, audio, news, photos };

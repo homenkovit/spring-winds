@@ -4,6 +4,7 @@
 		"includes": [
 			"**",
 			"!**/dist",
+			"!recordings",
 			"!**/.astro",
 			"!**/*.md",
 			"!**/*.svg",

@@ -33,7 +33,7 @@ sway/
   02-never-regret.md
 ```
 
-`release.yaml`; the links and `archives` are optional:
+`release.yaml`; the links are optional:
 
 ```yaml
 title: Sway
@@ -42,24 +42,51 @@ date: "2019-03-01"
 cover: ./cover.jpg
 spotify: https://open.spotify.com/album/...
 appleMusic: https://music.apple.com/album/...
-archives: # ZIP files with all the songs. Not needed for a release with one song.
-  mp3: /audio/test/archive-mp3.zip
-  flac: /audio/test/archive-flac.zip
 ```
 
-A track. Its file name starts with its number and has only Latin letters, digits, `.`, `_` and `-`. Below the second `---` go the lyrics as plain text. Spaces and empty lines are shown as written. Leave it empty if there are none. `duration` is in seconds. `audio` is a file in `public`, spelled in the same letter case, with only Latin letters, digits, `.`, `_` and `-` in its name. `flac` is optional and only for downloads. `language` is for lyrics that are not in English, such as `language: ru`, so that screen readers read them in the right voice.
+A track. Its file name starts with its number and has only Latin letters, digits, `.`, `_` and `-`. Below the second `---` go the lyrics as plain text. Spaces and empty lines are shown as written. Leave it empty if there are none. `language` is for lyrics that are not in English, such as `language: ru`, so that screen readers read them in the right voice.
 
 ```md
 ---
 title: Taste of Dust
-audio: /audio/test/tone-1.mp3
-flac: /audio/test/tone.flac
-duration: 20
 ---
 
 First line
 Second line
 ```
+
+Then make the audio. Until then the build fails.
+
+### Make the audio
+
+Needs `ffmpeg` (`brew install ffmpeg`). Put the masters anywhere outside the project, in a folder per release with the same name as in `src/content/releases`. WAV names start with the number of the track; a single may have any name.
+
+```
+masters/
+  sway/
+    01 Taste of Dust.wav
+    02 Never Regret.wav
+```
+
+```sh
+pnpm music ~/masters              # makes the files, uploads them and writes audio.json
+pnpm music ~/masters --no-upload  # the same without uploading, to listen with `pnpm dev`
+```
+
+Without the upload `audio.json` says so, and `pnpm build` fails.
+
+Run it again after any change of a title, a date, a cover or a master: it makes only what has changed. The files go to `recordings`, which is not in git. Commit `audio.json`.
+
+Uploading needs a `.env` file with the keys of the R2 bucket, which is not in git either:
+
+```sh
+R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+R2_BUCKET=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+```
+
+In `audio.json` a path that starts with `/` is a file in `public`. Only test tones are there.
 
 ### Add news
 

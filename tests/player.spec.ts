@@ -240,9 +240,9 @@ test("on a phone on its side the row of an open song leaves room for the lyrics"
 	await expect(button).not.toBeInViewport();
 });
 
-test("the current song downloads in both formats without stopping", async ({ page }) => {
+test("the current song downloads in every format without stopping", async ({ page }) => {
 	await playLoneStar(page);
-	for (const format of ["mp3", "flac"]) {
+	for (const format of ["mp3", "flac", "wav"]) {
 		expect(await download(player(page), "Download Lone Star", format)).toEqual({
 			name: `Spring Winds - Lone Star.${format}`,
 			path: `/audio/lone-star.${format}`,
@@ -252,11 +252,11 @@ test("the current song downloads in both formats without stopping", async ({ pag
 	await expect(player(page).getByRole("button", { name: "Pause", exact: true })).toBeVisible();
 });
 
-test("a song downloads in both formats from its row in the list", async ({ page }) => {
+test("a song downloads in every format from its row in the list", async ({ page }) => {
 	await playLoneStar(page);
 	await player(page).getByRole("button", { name: "Open releases" }).click();
 	const releases = page.getByRole("dialog", { name: "Releases" });
-	for (const format of ["mp3", "flac"]) {
+	for (const format of ["mp3", "flac", "wav"]) {
 		expect(await download(releases, "Download Salt Wind", format)).toEqual({
 			name: `Spring Winds - Salt Wind.${format}`,
 			path: `/audio/harbor-2.${format}`,

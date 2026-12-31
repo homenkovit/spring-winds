@@ -1,0 +1,51 @@
+{
+	"tracks": {
+		"01-taste-of-dust": {
+			"duration": 20,
+			"opus": "/audio/PLACEHOLDER/tone-1.mp4",
+			"mp3": "/audio/PLACEHOLDER/tone-1.mp3",
+			"flac": "/audio/PLACEHOLDER/tone.flac",
+			"wav": "/audio/PLACEHOLDER/tone.wav"
+		},
+		"02-never-regret": {
+			"duration": 20,
+			"opus": "/audio/PLACEHOLDER/tone-2.mp4",
+			"mp3": "/audio/PLACEHOLDER/tone-2.mp3",
+			"flac": "/audio/PLACEHOLDER/tone.flac",
+			"wav": "/audio/PLACEHOLDER/tone.wav"
+		},
+		"03-chasing-tomorrow": {
+			"duration": 20,
+			"opus": "/audio/PLACEHOLDER/tone-1.mp4",
+			"mp3": "/audio/PLACEHOLDER/tone-1.mp3",
+			"flac": "/audio/PLACEHOLDER/tone.flac",
+			"wav": "/audio/PLACEHOLDER/tone.wav"
+		},
+		"04-laugh-and-cry": {
+			"duration": 20,
+			"opus": "/audio/PLACEHOLDER/tone-2.mp4",
+			"mp3": "/audio/PLACEHOLDER/tone-2.mp3",
+			"flac": "/audio/PLACEHOLDER/tone.flac",
+			"wav": "/audio/PLACEHOLDER/tone.wav"
+		},
+		"05-the-places-you-walk": {
+			"duration": 20,
+			"opus": "/audio/PLACEHOLDER/tone-1.mp4",
+			"mp3": "/audio/PLACEHOLDER/tone-1.mp3",
+			"flac": "/audio/PLACEHOLDER/tone.flac",
+			"wav": "/audio/PLACEHOLDER/tone.wav"
+		},
+		"06-worlds-collapsed": {
+			"duration": 20,
+			"opus": "/audio/PLACEHOLDER/tone-2.mp4",
+			"mp3": "/audio/PLACEHOLDER/tone-2.mp3",
+			"flac": "/audio/PLACEHOLDER/tone.flac",
+			"wav": "/audio/PLACEHOLDER/tone.wav"
+		}
+	},
+	"archives": {
+		"mp3": "/audio/PLACEHOLDER/archive-mp3.zip",
+		"flac": "/audio/PLACEHOLDER/archive-flac.zip",
+		"wav": "/audio/PLACEHOLDER/archive-wav.zip"
+	}
+}

@@ -11,13 +11,15 @@ export function summarizeTracks(tracks: { duration: number }[]): string {
 	return `${songs}, ${length.filter(Boolean).join(" ")}`;
 }
 
-export type AudioFormat = "mp3" | "flac";
+export const AUDIO_FORMATS = ["mp3", "flac", "wav"] as const;
+export type AudioFormat = (typeof AUDIO_FORMATS)[number];
+/** The address of the file in each format. */
+export type Downloads = Record<AudioFormat, string>;
 
 export interface DownloadFiles {
 	artist: string;
 	title: string;
-	mp3: string;
-	flac?: string;
+	urls: Downloads;
 	/** Each file is an archive with a whole release. */
 	zip?: boolean;
 }
@@ -27,5 +29,7 @@ export function downloadName(
 	format: AudioFormat,
 ): string {
 	const ending = zip ? ` (${format.toUpperCase()}).zip` : `.${format}`;
-	return `${artist} - ${title}${ending}`.replace(/[\\/:*?"<>|]/g, "_");
+	return safeFileName(`${artist} - ${title}${ending}`);
 }
+
+export const safeFileName = (name: string) => name.replace(/[\\/:*?"<>|]/g, "_");

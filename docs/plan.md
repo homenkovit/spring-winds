@@ -4,7 +4,7 @@ Mockups: Figma, page "UI". The page "Wireframes" holds early notes. Comments in 
 
 ## First version
 
-In: home with a news feed, list of releases, release pages with lyrics, photo albums, the player, downloads of tracks and whole releases in MP3 and FLAC.
+In: home with a news feed, list of releases, release pages with lyrics, photo albums, the player, downloads of tracks and whole releases in MP3, FLAC and WAV.
 
 Later, each to be discussed separately: admin panel, newsletter ("keep me informed" in the mockups). Concerts are left out: none are planned.
 
@@ -14,12 +14,12 @@ Later, each to be discussed separately: admin panel, newsletter ("keep me inform
 - Shuffle covers one release on its own button, all music on the Releases page, and the current queue in the player.
 - Links to other sites open in a new tab, because leaving the page stops the music.
 - A short gap between tracks is fine: no gapless playback.
-- The player plays MP3. FLAC is for downloads only.
+- The player plays Opus, and MP3 in browsers that do not know it.
 - After a reload or on a later visit the player opens paused, at the track and position where the visitor stopped. The queue, shuffle and repeat are kept too.
 - "Open releases" in the player shows the same releases as the Releases page. The cover and names in the bar open the current release there. On phones and tablets they open the player to the full screen first.
 - The name of a release leads to its page. Only in the list inside the player it opens the release in the same window, with "Back to releases" above it. On phones its cover is small, next to the name, so that the songs are on the screen at once. A release opened from the bar has "Open releases" there instead, the same words as in the bar, which on phones is the way to the whole list.
 - In windows lower than 800px, as on a laptop, the bar of wide screens is 96px tall instead of the mockup's 124px. "Open releases" is an icon at its right end there, and the words appear under the mouse or with keyboard focus.
-- Downloads are MP3 and FLAC, not WAV as drawn.
+- Downloads are MP3, FLAC and WAV, in the quality of the masters. The menu shows only the names of the formats.
 - In such low windows covers in the list on pages are 274px instead of the mockup's 373px, so that the first songs are on the screen.
 - On screens wider than the 1440px mockup the releases window keeps its width and stands in the middle. The Releases page keeps it too, but stands under the menu, as in the 1920px mockup.
 - The switch between list and tiles is two round buttons, the chosen one filled, as in the mockup "Releases_as list", on every width and in the player's window. The dark box of the other mockups is out. On the dark window the filled circle is white.
@@ -52,8 +52,8 @@ Later, each to be discussed separately: admin panel, newsletter ("keep me inform
 5. **Releases and home.** Done. The Releases page gets the blocks of the player's releases window, `<release-list>`, `<release-item>` and `<release-view-switch>`, as a comment in the mockups asks, with their markup made at build time. On this light page the mockup has covers of 373px in the list on wide screens and song titles of weight 500. Then release pages with lyrics, and the home page: one feed of news and releases. News without text must fail the build: the schema sees only the fields, not the text. Done when all three work on phone and desktop, and lyrics are in the HTML.
 6. **Photos.** Done. The real photos come with the rest of the content. Albums and a full-screen viewer. Done when music plays on while photos are browsed.
 7. **Search and accessibility.** Built, waits for the owner: a pass with VoiceOver, the description of the band, its city, year and social networks, the logo for the icon and a photo for link previews. Structured data, sitemap, link previews, keyboard and screen reader pass. Done when the whole site works from the keyboard and release pages pass the [schema.org validator](https://validator.schema.org/). Google's own test does not fit: it has no kind of result for music.
-8. **Audio pipeline and content.** Tracks name their MP3 and duration by hand for now; this step decides how the script records them, along with FLAC and archives. A script turns WAV masters into tagged MP3 and FLAC with covers, builds release archives and uploads them to storage. Files go to the Standard storage class (Infrequent Access has minimum charges), under names that change with their contents, so they can be cached for a year. If the files are on another domain than the pages, storage has to send `Content-Disposition: attachment`, or browsers open a download instead of saving it. The button that downloads a whole release already works with stand-in archives. Then the real tracks, dates, lyrics, news and photos replace the placeholders. Done when one command publishes a release and running it again changes nothing, and `git grep PLACEHOLDER` finds no content.
-9. **Launch.** Hosting, the domain springwinds.band, a last check on devices, of link previews in messengers and of the contrast of the menu over the real header photo. The sitemap goes to Google Search Console. Audio is served from the band's domain, never from `r2.dev`, with long-lived caching that query strings cannot bypass, a rate limiting rule and a budget alert. Before it, the band's real pages on Spotify, YouTube Music and Apple Music replace the stand-in addresses in the header and on releases. Done when the site is live on the band's domain and those protections are on.
+8. **Audio pipeline and content.** The command is built: `pnpm music` turns WAV masters into all formats and archives, uploads them and records them in `audio.json`, see [ADR 6](adr/0006-audio-files.md). It waits for the owner: the WAV files, and an R2 bucket with its keys; until then uploading is tested only against a local stand-in. Then the real tracks, dates, lyrics, news and photos replace the placeholders. Done when a release is published with this command, running it again changes nothing, and `git grep PLACEHOLDER` finds no content.
+9. **Launch.** Hosting, the domain springwinds.band, a last check on devices, of link previews in messengers and of the contrast of the menu over the real header photo. The sitemap goes to Google Search Console. Audio is served from `audio.springwinds.band`, never from `r2.dev`, with long-lived caching that query strings cannot bypass, a rate limiting rule and a budget alert. The cache rule has to include WAV, which Cloudflare does not cache by itself. To check in Safari: a download from the storage saves the file and does not stop the music. Before it, the band's real pages on Spotify, YouTube Music and Apple Music replace the stand-in addresses in the header and on releases. Done when the site is live on the band's domain and those protections are on.
 
 ## Open questions
 

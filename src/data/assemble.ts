@@ -1,7 +1,26 @@
+import type { Downloads } from "../player/format.ts";
+
 export interface TrackEntry {
 	id: string;
 	body?: string;
-	data: { title: string; audio: string; flac?: string; duration: number; language?: string };
+	data: { title: string; language?: string };
+}
+
+export interface TrackAudio extends Downloads {
+	duration: number;
+	opus: string;
+}
+
+/** What `pnpm music` has written about a release. Tracks are under their file names. */
+export interface ReleaseAudio {
+	notUploaded?: true;
+	tracks: Record<string, TrackAudio>;
+	archives?: Downloads;
+}
+
+export interface AudioEntry {
+	id: string;
+	data: ReleaseAudio;
 }
 
 export interface ReleaseEntry {
@@ -13,7 +32,6 @@ export interface ReleaseEntry {
 		cover: CoverImage;
 		spotify?: string;
 		appleMusic?: string;
-		archives?: { mp3: string; flac: string };
 	};
 }
 
@@ -38,8 +56,8 @@ export interface CoverImage {
 /** The collections skip anything else without a word. */
 const CONTENT_FILES: Record<string, { allowed: RegExp; holds: string }> = {
 	releases: {
-		allowed: /^[^/]+\/[^/]+\.(md|ya?ml|jpe?g)$/,
-		holds: "a folder per release with release.yaml, a .jpg cover and .md tracks",
+		allowed: /^[^/]+\/([^/]+\.(md|ya?ml|jpe?g)|audio\.json)$/,
+		holds: "a folder per release with release.yaml, a .jpg cover, .md tracks and audio.json",
 	},
 	news: {
 		allowed: /\.(md|jpe?g|png|webp|avif)$/,
@@ -80,7 +98,11 @@ function checkFolderName(owner: string, name: string) {
 	}
 }
 
-export function assembleReleases(releases: ReleaseEntry[], tracks: TrackEntry[]) {
+export function assembleReleases(
+	releases: ReleaseEntry[],
+	tracks: TrackEntry[],
+	audio: AudioEntry[],
+) {
 	for (const { id } of tracks) {
 		const folder = id.split("/")[0];
 		if (!releases.some((release) => release.id === folder)) {
@@ -91,18 +113,47 @@ export function assembleReleases(releases: ReleaseEntry[], tracks: TrackEntry[])
 	return releases
 		.map(({ id, data }) => {
 			checkFolderName("Release", id);
-			const { width, height, format } = data.cover;
-			if (width !== height || format !== "jpg") {
-				throw new Error(
-					`Release "${id}": the cover must be a square JPEG, not ${width}×${height} ${format}.`,
-				);
-			}
-			return { slug: id, ...data, tracks: releaseTracks(id, tracks) };
+			checkCover(id, data.cover);
+			const own = releaseTracks(id, tracks);
+			const recorded = releaseAudio(id, own, audio);
+			return {
+				slug: id,
+				...data,
+				notUploaded: recorded.notUploaded,
+				archives: recorded.archives,
+				tracks: own.map((track) => ({ ...track, audio: recorded.tracks[fileName(track.id)] })),
+			};
 		})
 		.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
-function releaseTracks(slug: string, tracks: TrackEntry[]) {
+export function checkCover(
+	slug: string,
+	{ width, height, format }: Pick<CoverImage, "width" | "height" | "format">,
+) {
+	if (width !== height || format !== "jpg") {
+		throw new Error(
+			`Release "${slug}": the cover must be a square JPEG, not ${width}×${height} ${format}.`,
+		);
+	}
+}
+
+/** Without the folder of the release. */
+export const fileName = (trackId: string) => trackId.slice(trackId.indexOf("/") + 1);
+
+function releaseAudio(slug: string, tracks: { id: string }[], entries: AudioEntry[]) {
+	const audio = entries.find(({ id }) => id === slug)?.data;
+	const written = Object.keys(audio?.tracks ?? {}).sort();
+	const expected = tracks.map(({ id }) => fileName(id)).sort();
+	if (!audio || written.join() !== expected.join() || (tracks.length > 1 && !audio.archives)) {
+		throw new Error(
+			`Release "${slug}": its audio.json does not match its tracks. Run "pnpm music" for it again.`,
+		);
+	}
+	return audio;
+}
+
+export function releaseTracks(slug: string, tracks: TrackEntry[]) {
 	const own = tracks
 		.filter(({ id }) => id.startsWith(`${slug}/`))
 		.sort((a, b) => a.id.localeCompare(b.id));

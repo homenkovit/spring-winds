@@ -3,6 +3,3 @@ kind: EP
 date: "2020-05-01"
 cover: ./cover.jpg
 spotify: https://open.spotify.com/album/1
-archives:
-  mp3: /audio/harbor-mp3.zip
-  flac: /audio/harbor-flac.zip

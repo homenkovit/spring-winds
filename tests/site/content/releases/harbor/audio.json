@@ -1,0 +1,51 @@
+{
+	"tracks": {
+		"01-low-tide": {
+			"duration": 20,
+			"opus": "/audio/harbor-1.mp4",
+			"mp3": "/audio/harbor-1.mp3",
+			"flac": "/audio/harbor-2.flac",
+			"wav": "/audio/harbor-2.wav"
+		},
+		"02-salt-wind": {
+			"duration": 20,
+			"opus": "/audio/harbor-2.mp4",
+			"mp3": "/audio/harbor-2.mp3",
+			"flac": "/audio/harbor-2.flac",
+			"wav": "/audio/harbor-2.wav"
+		},
+		"03-night-ferry": {
+			"duration": 20,
+			"opus": "/audio/harbor-3.mp4",
+			"mp3": "/audio/harbor-3.mp3",
+			"flac": "/audio/harbor-2.flac",
+			"wav": "/audio/harbor-2.wav"
+		},
+		"04-paper-boats": {
+			"duration": 20,
+			"opus": "/audio/harbor-4.mp4",
+			"mp3": "/audio/harbor-4.mp3",
+			"flac": "/audio/harbor-2.flac",
+			"wav": "/audio/harbor-2.wav"
+		},
+		"05-old-pier": {
+			"duration": 20,
+			"opus": "/audio/harbor-1.mp4",
+			"mp3": "/audio/harbor-1.mp3",
+			"flac": "/audio/harbor-2.flac",
+			"wav": "/audio/harbor-2.wav"
+		},
+		"06-last-light": {
+			"duration": 20,
+			"opus": "/audio/harbor-6.mp4",
+			"mp3": "/audio/harbor-6.mp3",
+			"flac": "/audio/harbor-2.flac",
+			"wav": "/audio/harbor-2.wav"
+		}
+	},
+	"archives": {
+		"mp3": "/audio/harbor-mp3.zip",
+		"flac": "/audio/harbor-flac.zip",
+		"wav": "/audio/harbor-wav.zip"
+	}
+}

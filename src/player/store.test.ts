@@ -15,7 +15,8 @@ const release = (slug: string, songs = 1): CatalogRelease => ({
 	tracks: Array.from({ length: songs }, (_, index) => ({
 		id: `${slug}/${index + 1}`,
 		title: "",
-		src: "",
+		sources: [],
+		downloads: { mp3: "", flac: "", wav: "" },
 		duration: 1,
 	})),
 });

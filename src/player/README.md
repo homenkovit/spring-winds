@@ -2,7 +2,7 @@
 
 A part of its own: it knows nothing about the site around it. Why: [ADR 5](../../docs/adr/0005-player-apart-from-the-site.md). This is what it expects from the site.
 
-- **Music.** Call `setReleases` from `player.ts` with the releases, newest first, on the first page and after each navigation. The first one is in the player, paused, until the visitor chooses something else. The chosen track starts loading after the page has loaded, unless the browser reports that data is being saved. The types are in `catalog.ts`.
+- **Music.** Call `setReleases` from `player.ts` with the releases, newest first, on the first page and after each navigation. The first one is in the player, paused, until the visitor chooses something else. The chosen track starts loading after the page has loaded, unless the browser reports that data is being saved. The types are in `catalog.ts`. A track plays from the first of its `sources` that the browser knows. If the files are on another domain, it has to answer with `Content-Disposition: attachment`, or browsers open a download instead of saving it.
 - **Markup.** `<site-player>` with `playerClass` and `playerContents()` from `elements/Player/markup.ts`, kept between pages. Its neighbours in the parent element are the page: they become `inert` while the player covers them.
 - **Scripts.** `elements/Player/site-player.ts` and `elements/Player/player-windows.ts`, and for a block on a page the script next to its `markup.ts`.
 - **Base styles.** `src/styles/global.css` resets buttons, headings, links and `[hidden]`, and the blocks build on that.

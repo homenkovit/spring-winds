@@ -1,4 +1,4 @@
-import { type AudioFormat, type DownloadFiles, downloadName } from "../../format";
+import { AUDIO_FORMATS, type AudioFormat, type DownloadFiles, downloadName } from "../../format";
 import { html } from "../html";
 import { icon } from "../Icon/markup";
 import styles from "./DownloadButton.module.css";
@@ -11,12 +11,11 @@ export interface DownloadButtonOptions {
 
 export function downloadButton({ files, class: className = "" }: DownloadButtonOptions) {
 	const label = `Download ${files?.zip ? "release " : ""}${files?.title ?? "this track"}`;
-	const link = (format: AudioFormat, href?: string) => html`
+	const link = (format: AudioFormat) => html`
 		<a
 			class="${styles.format}"
 			data-format="${format}"
-			${files !== undefined && href !== undefined && html`href="${href}" download="${downloadName(files, format)}"`}
-			${!href && html`hidden`}
+			${files ? html`href="${files.urls[format]}" download="${downloadName(files, format)}"` : html`hidden`}
 		>${format}</a>
 	`;
 	return html`
@@ -27,8 +26,7 @@ export function downloadButton({ files, class: className = "" }: DownloadButtonO
 				aria-label="${label}"
 			>${icon("download")}</button>
 			<div class="${styles.menu}" popover>
-				${link("mp3", files?.mp3)}
-				${link("flac", files?.flac)}
+				${AUDIO_FORMATS.map(link)}
 			</div>
 		</download-button>
 	`;

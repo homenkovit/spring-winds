@@ -13,12 +13,22 @@ const release = (id: string, date: string, image = cover) => ({
 	id,
 	data: { title: id, kind: "EP" as const, date, cover: image },
 });
-const track = (id: string) => ({ id, data: { title: id, audio: "/audio/a.mp3", duration: 1 } });
+const track = (id: string) => ({ id, data: { title: id } });
+const files = { mp3: "a.mp3", flac: "a.flac", wav: "a.wav" };
+/** What `pnpm music` would have written for these tracks. */
+const audio = (ids: string[]) =>
+	[...new Set(ids.map((id) => id.split("/")[0]))].map((slug) => {
+		const names = ids.filter((id) => id.startsWith(`${slug}/`)).map((id) => id.split("/")[1]);
+		const tracks = names.map((name) => [name, { ...files, opus: `${name}.mp4`, duration: 1 }]);
+		return { id: slug, data: { tracks: Object.fromEntries(tracks), archives: files } };
+	});
 
 test("releases go newest first, tracks by number", () => {
+	const ids = ["old/02-b", "new/01-c", "old/01-a"];
 	const result = assembleReleases(
 		[release("old", "2019-01-01"), release("new", "2020-01-01")],
-		[track("old/02-b"), track("new/01-c"), track("old/01-a")],
+		ids.map(track),
+		audio(ids),
 	);
 	assert.deepEqual(
 		result.map(({ slug, tracks }) => [slug, tracks.map(({ id }) => id)]),
@@ -44,8 +54,28 @@ test("rejects files that do not fit together", () => {
 		[/square JPEG/, [release("one", "2020-01-01", { ...cover, format: "png" })], ["one/01-a"]],
 	];
 	for (const [message, releases, tracks] of cases) {
-		assert.throws(() => assembleReleases(releases, tracks.map(track)), message);
+		assert.throws(() => assembleReleases(releases, tracks.map(track), audio(tracks)), message);
 	}
+});
+
+test("a release needs the audio of exactly its own tracks", () => {
+	const releases = [release("one", "2020-01-01")];
+	const ids = ["one/01-a", "one/02-b"];
+	const assemble = (entries: ReturnType<typeof audio>) =>
+		assembleReleases(releases, ids.map(track), entries);
+	assert.equal(assemble(audio(ids))[0].tracks[1].audio.opus, "02-b.mp4");
+
+	const [complete] = audio(ids);
+	const withoutArchives = { ...complete, data: { ...complete.data, archives: undefined } };
+	for (const entries of [
+		[],
+		audio(["one/01-a"]),
+		audio([...ids, "one/03-c"]),
+		audio(["one/01-a", "one/02-old-name"]),
+	]) {
+		assert.throws(() => assemble(entries), /pnpm music/);
+	}
+	assert.throws(() => assembleReleases(releases, ids.map(track), [withoutArchives]), /pnpm music/);
 });
 
 test("rejects files the collections would skip", () => {
@@ -55,6 +85,7 @@ test("rejects files the collections would skip", () => {
 		"releases/one/release.yaml",
 		"releases/one/cover.jpg",
 		"releases/one/01-a.md",
+		"releases/one/audio.json",
 		"news/first.md",
 		"photos/live/album.yaml",
 		"photos/live/1.jpg",
@@ -65,6 +96,7 @@ test("rejects files the collections would skip", () => {
 		[/does not belong/, "releases/one/02-b.markdown"],
 		[/does not belong/, "releases/one/02-b.MD"],
 		[/does not belong/, "releases/one/disc-2/01-a.md"],
+		[/does not belong/, "releases/one/music.json"],
 		[/does not belong/, "releases/01-a.md"],
 		[/does not belong/, "news/second.markdown"],
 		[/does not belong/, "photos/live/album.json"],

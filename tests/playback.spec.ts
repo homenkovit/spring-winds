@@ -110,19 +110,19 @@ test("a finished release is followed by the older one, and the oldest one stops"
 	await page.getByRole("listitem").getByRole("button", { name: "Play Lone Star" }).click();
 	await waitForSound(page);
 	await jumpToEnd(page);
-	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp4");
 	await waitForSound(page);
 	await expect(next).toBeEnabled();
 
 	await player.getByRole("button", { name: "Harbor Low Tide" }).click();
 	await player.getByRole("link", { name: "Harbor" }).click();
 	await page.getByRole("main").getByRole("button", { name: "Play Last Light" }).click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-6.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-6.mp4");
 	await waitForSound(page);
 	await jumpToEnd(page);
 	await expect(player.getByRole("button", { name: "Play", exact: true })).toBeVisible();
 	expect(await paused(page)).toBe(true);
-	expect(await src(page)).toBe("/audio/harbor-6.mp3");
+	expect(await src(page)).toBe("/audio/harbor-6.mp4");
 	await expect(next).toBeDisabled();
 });
 
@@ -151,10 +151,10 @@ test("the previous button restarts a song, and at its beginning leads to the one
 		.getByRole("region", { name: "Player" })
 		.getByRole("button", { name: "Previous" });
 	await previous.click();
-	expect(await src(page)).toBe("/audio/harbor-2.mp3");
+	expect(await src(page)).toBe("/audio/harbor-2.mp4");
 	expect(await playhead(page)).toBeLessThan(3);
 	await previous.click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp4");
 });
 
 test("a song on repeat starts again when it ends", async ({ page }) => {
@@ -168,7 +168,7 @@ test("a song on repeat starts again when it ends", async ({ page }) => {
 	await jumpToEnd(page);
 	await expect.poll(() => playhead(page)).toBeLessThan(5);
 	await waitForSound(page);
-	expect(await src(page)).toBe("/audio/harbor-1.mp3");
+	expect(await src(page)).toBe("/audio/harbor-1.mp4");
 	expect(await paused(page)).toBe(false);
 });
 
@@ -176,6 +176,16 @@ test("the volume slider changes the volume", async ({ page }) => {
 	await page.goto("/");
 	await page.getByRole("slider", { name: "Volume" }).fill("0.5");
 	expect(await page.evaluate(() => window.probe.audio.volume)).toBe(0.5);
+});
+
+test("a browser without Opus in MP4 plays the MP3", async ({ page }) => {
+	await page.addInitScript(() => {
+		HTMLMediaElement.prototype.canPlayType = () => "";
+	});
+	await page.goto("/");
+	await page.getByRole("main").getByRole("button", { name: "Play Lone Star" }).click();
+	await waitForSound(page);
+	expect(await src(page)).toBe("/audio/lone-star.mp3");
 });
 
 test("the latest release waits in the player until something is chosen", async ({ page }) => {
@@ -186,7 +196,7 @@ test("the latest release waits in the player until something is chosen", async (
 
 	await player.getByRole("button", { name: "Play", exact: true }).click();
 	await waitForSound(page);
-	expect(await src(page)).toBe("/audio/lone-star.mp3");
+	expect(await src(page)).toBe("/audio/lone-star.mp4");
 });
 
 test("the chosen track loads after the page, but not when data is being saved", async ({
@@ -198,10 +208,10 @@ test("the chosen track loads after the page, but not when data is being saved", 
 	});
 	await page.goto("/photo/");
 	await expect.poll(() => page.evaluate(() => window.probe.audio.readyState)).toBe(4);
-	expect(new Set(requests)).toEqual(new Set(["/audio/lone-star.mp3"]));
+	expect(new Set(requests)).toEqual(new Set(["/audio/lone-star.mp4"]));
 	const wait = await page.evaluate(() => {
 		const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-		const file = performance.getEntriesByType("resource").find(({ name }) => name.endsWith(".mp3"));
+		const file = performance.getEntriesByType("resource").find(({ name }) => name.endsWith(".mp4"));
 		return file && file.startTime - visit.loadEventStart;
 	});
 	expect(wait).toBeGreaterThanOrEqual(0);
@@ -219,13 +229,13 @@ test("the chosen track loads after the page, but not when data is being saved", 
 });
 
 test("a failure to load ahead is not shown, and Play tries again", async ({ page }) => {
-	await page.route(/\.mp3$/, (route) => route.abort());
+	await page.route(/\.mp4$/, (route) => route.abort());
 	await page.goto("/photo/");
 	await expect.poll(() => page.evaluate(() => window.probe.audio.error !== null)).toBe(true);
 	const player = page.getByRole("region", { name: "Player" });
 	await expect(player.getByText("This track could not be played.")).toBeHidden();
 
-	await page.unroute(/\.mp3$/);
+	await page.unroute(/\.mp4$/);
 	await player.getByRole("button", { name: "Play", exact: true }).click();
 	await waitForSound(page);
 });
@@ -254,16 +264,16 @@ test("a release and the current queue can be shuffled", async ({ page }) => {
 	const next = player.getByRole("button", { name: "Next" });
 	await page.getByRole("main").getByRole("button", { name: "Shuffle" }).click();
 	await expect(shuffle).toHaveAttribute("aria-pressed", "true");
-	await expect.poll(() => src(page)).toBe("/audio/harbor-2.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-2.mp4");
 
 	await shuffle.click();
 	await page.getByRole("button", { name: "Play Low Tide" }).click();
 	await shuffle.click();
 	await next.click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-3.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-3.mp4");
 	await shuffle.click();
 	await next.click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-4.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-4.mp4");
 });
 
 test("the lock screen shows the song and controls it", async ({ page }) => {
@@ -296,10 +306,10 @@ test("the lock screen shows the song and controls it", async ({ page }) => {
 	await expect.poll(() => playhead(page)).toBeGreaterThanOrEqual(10);
 
 	await press("nexttrack");
-	await expect.poll(() => src(page)).toBe("/audio/harbor-3.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-3.mp4");
 	await expect.poll(shown).toBe("Night Ferry");
 	await press("previoustrack");
-	await expect.poll(() => src(page)).toBe("/audio/harbor-2.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-2.mp4");
 });
 
 test("buttons that arrive with a later page share the one player", async ({ page }) => {
@@ -348,18 +358,18 @@ test("a release published while the tab is open plays", async ({ page }) => {
 	expect(await paused(page)).toBe(false);
 
 	await page.getByRole("main").getByRole("button", { name: "Play Brand New" }).click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp4");
 	await expect(player.getByText("Brand New").first()).toBeVisible();
 });
 
 test("a track that failed to load plays after another press", async ({ page }) => {
-	await page.route("**/harbor-1.mp3", (route) => route.abort());
+	await page.route("**/harbor-1.mp4", (route) => route.abort());
 	await page.goto("/releases/harbor/");
 	await page.getByRole("button", { name: "Play Low Tide" }).click();
 	const player = page.getByRole("region", { name: "Player" });
 	await expect(player.getByText("This track could not be played.")).toBeVisible();
 
-	await page.unroute("**/harbor-1.mp3");
+	await page.unroute("**/harbor-1.mp4");
 	await player.getByRole("button", { name: "Play", exact: true }).click();
 	await waitForSound(page);
 	await expect(player.getByText("This track could not be played.")).toBeHidden();
@@ -378,7 +388,7 @@ test("a drag that outlives its track does not move the next one", async ({ page 
 	await page.mouse.down();
 	await page.mouse.move(box.x + box.width * 0.7, y);
 	await jumpToEnd(page);
-	await expect.poll(() => src(page)).toBe("/audio/harbor-2.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-2.mp4");
 	await page.mouse.move(box.x + box.width * 0.75, y);
 	await page.mouse.up();
 	await waitForSound(page);
@@ -403,7 +413,7 @@ test("a release button starts its release while all music is shuffled", async ({
 	await player.getByRole("button", { name: "Shuffle" }).click();
 	const main = page.getByRole("main");
 	await main.getByRole("button", { name: "Play Harbor" }).click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-1.mp4");
 	await expect(main.getByRole("button", { name: "Pause Harbor" })).toBeVisible();
 });
 
@@ -431,7 +441,7 @@ test("a reload keeps the track and the position, paused", async ({ page }) => {
 	await expect.poll(() => playhead(page)).toBeGreaterThan(10.3);
 	expect(await playhead(page)).toBeLessThan(14);
 	await player.getByRole("button", { name: "Next" }).click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-3.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-3.mp4");
 });
 
 test("a tab that did not play leaves the saved place alone", async ({ page, context }) => {
@@ -443,7 +453,7 @@ test("a tab that did not play leaves the saved place alone", async ({ page, cont
 	await expect(other.getByRole("region", { name: "Player" }).getByText("Low Tide")).toBeVisible();
 
 	await page.getByRole("button", { name: "Play Last Light" }).click();
-	await expect.poll(() => src(page)).toBe("/audio/harbor-6.mp3");
+	await expect.poll(() => src(page)).toBe("/audio/harbor-6.mp4");
 	await waitForSound(page);
 	await page.close();
 	await other.reload();

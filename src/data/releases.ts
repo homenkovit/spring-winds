@@ -1,12 +1,16 @@
 import { publicDir } from "astro:config/server";
 import { getCollection } from "astro:content";
-import { readdirSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { existsSync, readdirSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CatalogRelease } from "../player/catalog";
-import { assembleReleases, checkContentFiles } from "./assemble";
+import type { Downloads } from "../player/format";
+import { assembleReleases, checkContentFiles, type TrackAudio } from "./assemble";
 import { band } from "./band";
 import { contentDir } from "./content-dir";
+import { RECORDINGS } from "./recordings";
+
+const AUDIO_STORAGE = "https://audio.springwinds.band";
 
 const listFiles = (folder: string) =>
 	readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -19,24 +23,47 @@ checkContentFiles(listFiles(contentDir));
 export const releases = assembleReleases(
 	await getCollection("releases"),
 	await getCollection("tracks"),
+	await getCollection("audio"),
 );
 
 // Compared with the listing, because on a Mac existsSync accepts a name in the wrong letter case,
 // and the hosting does not.
+const audioFolder = fileURLToPath(new URL("audio", publicDir));
 const audioFiles = new Set(
-	listFiles(fileURLToPath(new URL("audio", publicDir))).map((path) => `/audio/${path}`),
+	existsSync(audioFolder) ? listFiles(audioFolder).map((path) => `/audio/${path}`) : [],
 );
-function checkAudioFiles(owner: string, paths: (string | undefined)[]) {
-	for (const path of paths) {
-		if (path && !audioFiles.has(path)) {
-			throw new Error(`${owner}: there is no file public${path}. Letter case matters.`);
-		}
+
+for (const { slug, notUploaded } of releases) {
+	if (notUploaded && !import.meta.env.DEV) {
+		throw new Error(
+			`Release "${slug}": its audio is not in the storage. Run "pnpm music" without --no-upload.`,
+		);
 	}
 }
-for (const { slug, archives, tracks } of releases) {
-	checkAudioFiles(`Release "${slug}"`, [archives?.mp3, archives?.flac]);
-	for (const { id, audio, flac } of tracks) checkAudioFiles(`Track "${id}"`, [audio, flac]);
+
+/** Files of the site itself start with "/". The others are in the storage. */
+function audioUrl(path: string) {
+	if (path.startsWith("/")) {
+		if (audioFiles.has(path)) return path;
+		throw new Error(`There is no file public${path}. Letter case matters.`);
+	}
+	const local = resolve(RECORDINGS, path);
+	// The development server's own address for a file outside "public".
+	if (import.meta.env.DEV && existsSync(local)) return `/@fs${local}`;
+	return `${AUDIO_STORAGE}/${path}`;
 }
+
+const sources = ({ opus, mp3 }: TrackAudio) => [
+	// Safari knows Opus in MP4 only with the capital letter. The others take both.
+	{ src: audioUrl(opus), type: 'audio/mp4; codecs="Opus"' },
+	{ src: audioUrl(mp3), type: "audio/mpeg" },
+];
+
+const downloads = ({ mp3, flac, wav }: Downloads): Downloads => ({
+	mp3: audioUrl(mp3),
+	flac: audioUrl(flac),
+	wav: audioUrl(wav),
+});
 
 export const lyrics: Record<string, string> = Object.fromEntries(
 	releases.flatMap(({ tracks }) => tracks.map((track) => [track.id, track.lyrics])),
@@ -54,13 +81,13 @@ export const catalogRelease = (release: (typeof releases)[number]): CatalogRelea
 		{ label: "Add to Spotify", href: release.spotify },
 	].flatMap(({ label, href }) => (href ? [{ label, href }] : [])),
 	cover: { src: release.cover.src, size: release.cover.width },
-	archives: release.archives,
-	tracks: release.tracks.map(({ id, title, audio, flac, duration, language, lyrics }) => ({
+	archives: release.archives && downloads(release.archives),
+	tracks: release.tracks.map(({ id, title, audio, language, lyrics }) => ({
 		id,
 		title,
-		src: audio,
-		flac,
-		duration,
+		sources: sources(audio),
+		downloads: downloads(audio),
+		duration: audio.duration,
 		language,
 		lyricsUrl: lyrics === "" ? undefined : `/lyrics/${id}.txt`,
 	})),

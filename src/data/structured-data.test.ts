@@ -6,13 +6,16 @@ const site = "https://example.com";
 const band = { name: "The Band", profiles: ["https://example.org/band"] };
 
 test("a release describes its songs and names the same band as the home page", () => {
-	const track = { id: "one/01-a", title: "A", audio: "/audio/a.mp3", duration: 61.4, lyrics: "La" };
+	const audio = { duration: 61.4, opus: "a.mp4", mp3: "a.mp3", flac: "a.flac", wav: "a.wav" };
+	const track = { id: "one/01-a", title: "A", audio, lyrics: "La" };
 	const release = {
 		slug: "one",
 		title: "One",
 		kind: "EP" as const,
 		date: "2020-01-02",
 		cover: { src: "/cover.jpg", width: 512, height: 512, format: "jpg" },
+		notUploaded: undefined,
+		archives: undefined,
 		tracks: [
 			track,
 			{ ...track, id: "one/02-b", title: "B", language: "ru" },

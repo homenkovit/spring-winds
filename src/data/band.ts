@@ -1,4 +1,4 @@
-import { platforms } from "./platforms";
+import { platforms } from "./platforms.ts";
 
 export interface Band {
 	name: string;
