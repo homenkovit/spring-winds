@@ -17,9 +17,11 @@ type Props = MetaProps;
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="theme-color" content="#160021">
 		<PageMeta {...Astro.props} />
-		{/* PLACEHOLDER: drawn letters until the band sends its logo. */}
+		{/* The small one is less blurred, or its letters would run together. */}
+		<link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">
 		<link rel="icon" href="/icon.png" type="image/png" sizes="192x192">
-		<link rel="apple-touch-icon" href="/icon.png">
+		{/* Square, because iPhones round the corners themselves. */}
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 		<link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin>
 		<ClientRouter />
 	</head>

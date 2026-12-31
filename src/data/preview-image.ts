@@ -1,6 +1,6 @@
 import { getImage } from "astro:assets";
 import type { CoverImage } from "./assemble";
-import { releases } from "./releases";
+import defaultPicture from "./default-preview.jpg";
 
 export interface PreviewImage {
 	src: string;
@@ -17,6 +17,5 @@ export async function previewImage(image: CoverImage, alt: string): Promise<Prev
 	return { src, width, height, alt };
 }
 
-/** PLACEHOLDER: the newest cover, until the band sends a photo for pages without a picture of their own. */
-export const defaultPreviewImage = () =>
-	previewImage(releases[0].cover, `Cover of ${releases[0].title}`);
+/** For pages without a picture of their own. */
+export const defaultPreviewImage = () => previewImage(defaultPicture, "Spring Winds on stage");

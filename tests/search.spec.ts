@@ -24,11 +24,11 @@ test("the sitemap has every page that links lead to, under its canonical address
 	expect(listed.toSorted()).toEqual([...found].map((path) => SITE + path).toSorted());
 });
 
-test("a link to a release or an album shows its picture", async ({ page, request }) => {
+test("a link to a page shows its picture", async ({ page, request }) => {
 	for (const [path, title, alt, card] of [
 		["/releases/harbor/", "Harbor – Spring Winds", "Cover of Harbor", "summary"],
 		["/photo/pier-night/", "Pier Night – Spring Winds", "The stage", "summary_large_image"],
-		["/", "Spring Winds", "Cover of Lone Star", "summary"],
+		["/", "Spring Winds", "Spring Winds on stage", "summary_large_image"],
 	]) {
 		await page.goto(path);
 		expect(await meta(page, "og:title")).toBe(title);

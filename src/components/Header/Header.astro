@@ -1,7 +1,7 @@
 ---
 import PlatformLinks from "../PlatformLinks/PlatformLinks.astro";
 import styles from "./Header.module.css";
-import { narrowPhoto, widePhoto } from "./photos";
+import { logo, narrowPhoto, widePhoto } from "./photos";
 
 const links = [
 	{ href: "/", label: "Home" },
@@ -19,7 +19,16 @@ const isActive = (href: string) =>
 		<img class={styles.photo} src={widePhoto.src} alt="" fetchpriority="high">
 	</picture>
 	<div class={styles.content}>
-		<a class={styles.title} href="/">Spring Winds</a>
+		<a class={styles.title} href="/">
+			<img
+				class={styles.logo}
+				src={logo.src}
+				alt="Spring Winds"
+				width={logo.attributes.width}
+				height={logo.attributes.height}
+				transition:persist="header-logo"
+			>
+		</a>
 		<nav class={styles.nav} aria-label="Main">
 			{links.map(({ href, label }) => (
 				<a class={styles.link} href={href} aria-current={isActive(href) ? "page" : undefined}>

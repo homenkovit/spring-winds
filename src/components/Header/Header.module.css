@@ -60,13 +60,20 @@
 
 .title {
 	grid-area: title;
+	display: grid;
+	align-content: center;
 	justify-self: start;
+	box-sizing: border-box;
+	width: 20rem;
+	max-width: 100%;
+	height: 2.64rem;
 	margin-block: 1.2rem 1rem;
-	font-size: 2.4rem;
-	line-height: 1.1;
-	letter-spacing: -0.015em;
-	text-decoration: none;
-	text-transform: uppercase;
+}
+
+.logo {
+	display: block;
+	width: 100%;
+	height: auto;
 }
 
 .nav {
@@ -126,8 +133,9 @@
 
 	.title {
 		align-self: center;
+		width: 21.5rem;
+		height: 3.3rem;
 		margin-block: 0;
-		font-size: 3rem;
 	}
 
 	.nav {
@@ -149,6 +157,7 @@
 
 	.title {
 		align-self: start;
+		width: 27rem;
 	}
 
 	.link {

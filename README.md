@@ -130,7 +130,7 @@ A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`,
 
 ### About the band
 
-`src/data/band.ts` holds the name, the description, the city, the year and the band's pages on other sites, for search engines. The picture that messengers show with a link is the cover of a release or the first photo of an album; for other pages it is chosen in `src/data/preview-image.ts`. The icon of the site is `public/icon.png`.
+`src/data/band.ts` holds the name, the description, the city, the year and the band's pages on other sites, for search engines. The picture that messengers show with a link is the cover of a release or the first photo of an album; for other pages it is `src/data/default-preview.jpg`. The icons of the site are in `public`: `icon.png`, `icon-32.png` for browser tabs and the square `apple-touch-icon.png` for the home screens of iPhones. The logo in the header is `src/components/Header/logo.png`.
 
 A new kind of page has to be added to `src/pages/sitemap.xml.ts`. The browser tests find a page that is missing there.
 
