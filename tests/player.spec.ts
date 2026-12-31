@@ -6,6 +6,16 @@ const player = (page: Page) => page.getByRole("region", { name: "Player" });
 const atRest = (page: Page) =>
 	expect(page.locator("html:not([data-player-motion])")).toHaveCount(1);
 
+/** Until a list stops coasting, a new touch scrolls it, and the page cannot prevent that. */
+const stopsCoasting = (list: Locator) =>
+	list.evaluate(async (element) => {
+		let top: number;
+		do {
+			top = element.scrollTop;
+			await new Promise((resolve) => setTimeout(resolve, 100));
+		} while (element.scrollTop !== top);
+	});
+
 /** Opens the list of formats and downloads one of them. */
 async function download(scope: Locator, button: string, format: string) {
 	await scope.getByRole("button", { name: button }).click();
@@ -729,6 +739,7 @@ test.describe("pulled down by a finger", () => {
 		await expect.poll(() => releases.evaluate((dialog) => dialog.scrollTop)).toBeLessThan(100);
 		await expect(releases).toHaveCSS("translate", "none");
 
+		await stopsCoasting(releases);
 		await releases.evaluate((dialog) => dialog.scrollTo(0, 200));
 		await pull([100, 30], [100, 400]);
 		expect((await strip.boundingBox())?.y).toBeGreaterThan(300);
