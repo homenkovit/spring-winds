@@ -2,7 +2,7 @@
 
 The band's website. The header, the player, the home page, the releases and the photos follow the mockups.
 
-Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
+How it is agreed to work: [docs/behaviour.md](docs/behaviour.md). Decisions: [docs/adr/](docs/adr/). To do: [GitHub Issues](https://github.com/homenkovit/spring-winds/issues).
 
 Requires Node 26 and pnpm.
 

@@ -2,7 +2,8 @@
 
 The band's own website: listen to all the music and download it for free, without depending on streaming platforms. The core requirement is **uninterrupted playback**: music goes on while the visitor moves between pages.
 
-- [docs/plan.md](docs/plan.md): scope, agreed behaviour, steps and open questions. Read it before starting a feature. Update it in the same change when a step is finished or an agreement changes.
+- [docs/behaviour.md](docs/behaviour.md): how the site is agreed to look and work, and the mockups. Read it before starting a feature. Update it in the same change when an agreement changes.
+- [GitHub Issues](https://github.com/homenkovit/spring-winds/issues): what is still to do.
 - [docs/adr/](docs/adr/): why the main choices were made. Read the matching record before changing navigation, the player's structure, hosting or where content lives. Add a record when a decision would be costly to reverse.
 
 ## Working with the owner

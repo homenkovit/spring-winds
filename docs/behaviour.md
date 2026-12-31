@@ -1,14 +1,8 @@
-# Plan
+# Agreed behaviour
+
+What the owner and the mockups settled about how the site looks and works. What is still to do is in [GitHub Issues](https://github.com/homenkovit/spring-winds/issues).
 
 Mockups: Figma, page "UI". The page "Wireframes" holds early notes. Comments in the file override the drawings.
-
-## First version
-
-In: home with a news feed, list of releases, release pages with lyrics, photo albums, the player, downloads of tracks and whole releases in MP3, FLAC and WAV.
-
-Later, each to be discussed separately: admin panel, newsletter ("keep me informed" in the mockups). Concerts are left out: none are planned.
-
-## Agreed behaviour
 
 - When a release ends, the next older one plays. After the oldest, playback stops. Repeat makes the current queue or the current track loop.
 - Shuffle covers one release on its own button, all music on the Releases page, and the current queue in the player.
@@ -41,23 +35,10 @@ Later, each to be discussed separately: admin panel, newsletter ("keep me inform
 - Pinching a photo enlarges the page together with the player. Enlarging the photo alone would need a zoom of our own.
 - An album may name its photographer, always with a link, under its title. The mockup does not draw it. Dates of albums are written as in the news, not in figures as drawn.
 - In windows lower than 800px covers of albums are 274px instead of the mockup's 373px, like those of releases.
-
 - The violet of the mockups is too pale for text on the light background, so there it is darker, `#7d5bb8`. On dark it stays as drawn.
 - Songs have no pages of their own: search engines find them, with lyrics, on the page of their release.
 - The first press of Tab on every page offers "Skip to content".
-
-## Steps
-
-1. **Player prototype.** Done. Checked by the owner in Safari and on an iPhone with a locked screen.
-2. **Content model.** Done. Files for releases, tracks, lyrics, news and photo albums live in `src/content`. A missing or wrong field fails the build, and adding a release needs no code. The releases, news and photo albums are real; the names of the photographers are not known, and the launch does not wait for them.
-3. **Design foundation.** Done. When the page scrolls, the title and menu stay on the screen, on tablets and wider also the links to other platforms with "more", and in wide windows lower than 800px only the menu. In windows lower than 544px the whole header scrolls away. In those lower than 800px, as on a laptop, the wide header is 200px tall instead of the mockup's 295px, and the space under it is 48px instead of 80px, to leave room for the page. Colours, type, header, navigation and breakpoints from the mockups. Done when every page has the final frame on phone and desktop.
-4. **Full player.** Done. Checked by the owner in Safari and on an iPhone with a locked screen. The designed bar, loading state, downloads, the releases window, full-screen lyrics and the mobile view. Done when it matches the mockups and the agreed behaviour above.
-5. **Releases and home.** Done. The Releases page gets the blocks of the player's releases window, `<release-list>`, `<release-item>` and `<release-view-switch>`, as a comment in the mockups asks, with their markup made at build time. On this light page the mockup has covers of 373px in the list on wide screens and song titles of weight 500. Then release pages with lyrics, and the home page: one feed of news and releases. News without text must fail the build: the schema sees only the fields, not the text. Done when all three work on phone and desktop, and lyrics are in the HTML.
-6. **Photos.** Done. Two real albums, from MOD club and Fish Fabrique. Albums and a full-screen viewer. Done when music plays on while photos are browsed.
-7. **Search and accessibility.** Built. The owner has passed the photos, the release page and the player with VoiceOver. The logo is the blurred name in Special Gothic Expanded One. It is in the header, in the icons and in the picture for link previews. Structured data, sitemap, link previews, keyboard and screen reader pass. Done when the whole site works from the keyboard and release pages pass the [schema.org validator](https://validator.schema.org/), which is checked after the launch. Google's own test does not fit: it has no kind of result for music.
-8. **Audio pipeline and content.** The command is built: `pnpm music` turns WAV masters into all formats and archives, uploads them and records them in `audio.json`, see [ADR 6](adr/0006-audio-files.md). All releases are in the R2 bucket, which stays private until the launch. Done when a release is published with this command, running it again changes nothing, and `git grep PLACEHOLDER` finds no content.
-9. **Launch.** Hosting, the domain springwinds.band and a last check on devices and of link previews in messengers. The sitemap goes to Google Search Console. Audio is served from `audio.springwinds.band`, never from `r2.dev`, with long-lived caching that query strings cannot bypass, a rate limiting rule and a budget alert. The cache rule has to include WAV, which Cloudflare does not cache by itself. To check in Safari: a download from the storage saves the file and does not stop the music. Done when the site is live on the band's domain and those protections are on.
-
-## Open questions
-
-- **Linter.** Oxc instead of Biome is worth another look once Oxlint checks `.astro` markup.
+- Concerts are left out: none are planned.
+- When the page scrolls, the title and menu stay on the screen, on tablets and wider also the links to other platforms with "more", and in wide windows lower than 800px only the menu. In windows lower than 544px the whole header scrolls away. In those lower than 800px, as on a laptop, the wide header is 200px tall instead of the mockup's 295px, and the space under it is 48px instead of 80px, to leave room for the page.
+- The logo is the blurred name in Special Gothic Expanded One. It is in the header, in the icons and in the picture for link previews.
+- News without text fail the build: the schema sees only the fields, not the text.
