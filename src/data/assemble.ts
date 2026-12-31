@@ -59,6 +59,10 @@ const CONTENT_FILES: Record<string, { allowed: RegExp; holds: string }> = {
 		allowed: /^[^/]+\/([^/]+\.(md|ya?ml|jpe?g)|audio\.json)$/,
 		holds: "a folder per release with release.yaml, a .jpg cover, .md tracks and audio.json",
 	},
+	singles: {
+		allowed: /^[^/]+\/[^/]+\.(ya?ml|jpe?g)$/,
+		holds: "a folder per single with single.yaml and a .jpg cover",
+	},
 	news: {
 		allowed: /\.(md|jpe?g|png|webp|avif)$/,
 		holds: ".md files and pictures",
@@ -133,7 +137,7 @@ export function checkCover(
 ) {
 	if (width !== height || format !== "jpg") {
 		throw new Error(
-			`Release "${slug}": the cover must be a square JPEG, not ${width}×${height} ${format}.`,
+			`"${slug}": the cover must be a square JPEG, not ${width}×${height} ${format}.`,
 		);
 	}
 }

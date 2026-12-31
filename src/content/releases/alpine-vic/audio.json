@@ -1,11 +1,12 @@
 {
+	"notUploaded": true,
 	"tracks": {
 		"01-alpine-vic": {
-			"duration": 20,
-			"opus": "/audio/PLACEHOLDER/tone-1.mp4",
-			"mp3": "/audio/PLACEHOLDER/tone-1.mp3",
-			"flac": "/audio/PLACEHOLDER/tone.flac",
-			"wav": "/audio/PLACEHOLDER/tone.wav"
+			"duration": 265.43,
+			"opus": "alpine-vic/01-alpine-vic.0f995d3b94.mp4",
+			"mp3": "alpine-vic/01-alpine-vic.93745b7a93.mp3",
+			"flac": "alpine-vic/01-alpine-vic.57f83606f7.flac",
+			"wav": "alpine-vic/01-alpine-vic.4384b1f720.wav"
 		}
 	}
 }

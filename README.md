@@ -88,6 +88,18 @@ R2_SECRET_ACCESS_KEY=
 
 In `audio.json` a path that starts with `/` is a file in `public`. Only test tones are there.
 
+### Add a single from an album
+
+A single that has the same recording as an album is not a release: it shows on the home page only and plays the song from the album. A folder in `src/content/singles` holds `single.yaml` and a square JPEG cover. No audio is made for it.
+
+```yaml
+track: sway/01-taste-of-dust # the release and the file name of the track
+date: "2019-02-01"
+cover: ./cover.jpg
+spotify: https://open.spotify.com/album/...
+appleMusic: https://music.apple.com/album/...
+```
+
 ### Add news
 
 A Markdown file in `src/content/news` with a `date`. The text goes below the second `---` and may not be empty. The home page shows news and releases together, newest first. Links to other sites open in a new tab by themselves.

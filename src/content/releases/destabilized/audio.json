@@ -1,0 +1,80 @@
+{
+	"notUploaded": true,
+	"tracks": {
+		"01-change-the-channel": {
+			"duration": 184,
+			"opus": "destabilized/01-change-the-channel.8bf4350df9.mp4",
+			"mp3": "destabilized/01-change-the-channel.fa67b2a188.mp3",
+			"flac": "destabilized/01-change-the-channel.7cfb1bed0b.flac",
+			"wav": "destabilized/01-change-the-channel.909ce7387e.wav"
+		},
+		"02-fireworks": {
+			"duration": 169.86,
+			"opus": "destabilized/02-fireworks.475252ae84.mp4",
+			"mp3": "destabilized/02-fireworks.c6fe0a212e.mp3",
+			"flac": "destabilized/02-fireworks.96afcd5dd8.flac",
+			"wav": "destabilized/02-fireworks.bdaedd91ab.wav"
+		},
+		"03-wither": {
+			"duration": 191,
+			"opus": "destabilized/03-wither.b41cbec92b.mp4",
+			"mp3": "destabilized/03-wither.d9a1e82e9f.mp3",
+			"flac": "destabilized/03-wither.f6f2207592.flac",
+			"wav": "destabilized/03-wither.39aa3b4784.wav"
+		},
+		"04-by-the-way-no": {
+			"duration": 210.08,
+			"opus": "destabilized/04-by-the-way-no.dd7fbb009c.mp4",
+			"mp3": "destabilized/04-by-the-way-no.76971d4f34.mp3",
+			"flac": "destabilized/04-by-the-way-no.7d20ff4201.flac",
+			"wav": "destabilized/04-by-the-way-no.b59e8365dc.wav"
+		},
+		"05-reflections": {
+			"duration": 217.96,
+			"opus": "destabilized/05-reflections.f6d665e391.mp4",
+			"mp3": "destabilized/05-reflections.55321fa481.mp3",
+			"flac": "destabilized/05-reflections.099ebb23c7.flac",
+			"wav": "destabilized/05-reflections.12516f6ae3.wav"
+		},
+		"06-alpine-vic": {
+			"duration": 254.71,
+			"opus": "destabilized/06-alpine-vic.8e97954845.mp4",
+			"mp3": "destabilized/06-alpine-vic.27f96692ab.mp3",
+			"flac": "destabilized/06-alpine-vic.c1b283ecf4.flac",
+			"wav": "destabilized/06-alpine-vic.7d4e1c3b29.wav"
+		},
+		"07-feel-the-same": {
+			"duration": 198.14,
+			"opus": "destabilized/07-feel-the-same.2624287917.mp4",
+			"mp3": "destabilized/07-feel-the-same.216e1812f8.mp3",
+			"flac": "destabilized/07-feel-the-same.de841c8d0e.flac",
+			"wav": "destabilized/07-feel-the-same.f514e861ba.wav"
+		},
+		"08-journey": {
+			"duration": 184.43,
+			"opus": "destabilized/08-journey.da18ceb2e5.mp4",
+			"mp3": "destabilized/08-journey.4981986153.mp3",
+			"flac": "destabilized/08-journey.c73f99ddd9.flac",
+			"wav": "destabilized/08-journey.cd6ea84008.wav"
+		},
+		"09-silent-feel": {
+			"duration": 260.38,
+			"opus": "destabilized/09-silent-feel.627af039bf.mp4",
+			"mp3": "destabilized/09-silent-feel.4c0eb2ddf6.mp3",
+			"flac": "destabilized/09-silent-feel.969423374a.flac",
+			"wav": "destabilized/09-silent-feel.b4f3d865ac.wav"
+		},
+		"10-kindred-soul": {
+			"duration": 281.57,
+			"opus": "destabilized/10-kindred-soul.dd3bfe20a1.mp4",
+			"mp3": "destabilized/10-kindred-soul.12d8bd1f73.mp3",
+			"flac": "destabilized/10-kindred-soul.d324eeb430.flac",
+			"wav": "destabilized/10-kindred-soul.594d0fd399.wav"
+		}
+	},
+	"archives": {
+		"mp3": "destabilized/destabilized-mp3.7e39878029.zip",
+		"flac": "destabilized/destabilized-flac.3fbde8028b.zip",
+		"wav": "destabilized/destabilized-wav.f187f309d3.zip"
+	}
+}

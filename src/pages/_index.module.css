@@ -9,3 +9,27 @@
 	width: min(100%, 373px);
 	margin-inline: auto;
 }
+
+.about {
+	width: 100%;
+	max-width: 762px;
+	margin-inline: auto;
+	font-size: 1.125rem;
+	line-height: 1.5;
+}
+
+.about p {
+	margin: 0;
+	text-wrap: pretty;
+	white-space: pre-line;
+}
+
+.about p + p {
+	margin-top: 1rem;
+}
+
+@media (width >= 37.5rem) {
+	.about {
+		text-align: center;
+	}
+}

@@ -3,7 +3,13 @@ import { test } from "node:test";
 import { homeData, releaseData } from "./structured-data.ts";
 
 const site = "https://example.com";
-const band = { name: "The Band", profiles: ["https://example.org/band"] };
+const band = {
+	name: "The Band",
+	description: "A band.",
+	birthplace: "Galway",
+	foundedIn: "2010",
+	profiles: ["https://example.org/band"],
+};
 
 test("a release describes its songs and names the same band as the home page", () => {
 	const audio = { duration: 61.4, opus: "a.mp4", mp3: "a.mp3", flac: "a.flac", wav: "a.wav" };

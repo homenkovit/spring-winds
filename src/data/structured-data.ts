@@ -22,7 +22,7 @@ export const homeData = (band: Band, site: string) => [
 		...bandReference(band, site),
 		description: band.description,
 		foundingDate: band.foundedIn,
-		foundingLocation: band.city && { "@type": "Place", name: band.city },
+		foundingLocation: { "@type": "Place", name: band.birthplace },
 		sameAs: band.profiles,
 	},
 ];

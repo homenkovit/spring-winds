@@ -26,6 +26,8 @@ const withFileName = (photo: unknown) => {
 	return { ...(photo as object), name: image.replace(/^.*\//, "").replace(/\.\w+$/, "") };
 };
 
+const platformAddresses = { spotify: z.url().optional(), appleMusic: z.url().optional() };
+
 const releases = defineCollection({
 	loader: glob({
 		base: `${contentDir}/releases`,
@@ -38,8 +40,7 @@ const releases = defineCollection({
 			kind: z.enum(["Single", "EP", "Album"]),
 			date,
 			cover: image(),
-			spotify: z.url().optional(),
-			appleMusic: z.url().optional(),
+			...platformAddresses,
 		}),
 });
 
@@ -90,6 +91,17 @@ const news = defineCollection({
 	schema: z.strictObject({ date }),
 });
 
+/** Songs of an album that came out before it. The album has their audio and lyrics. */
+const singles = defineCollection({
+	loader: glob({
+		base: `${contentDir}/singles`,
+		pattern: "*/*.{yaml,yml}",
+		generateId: folderName,
+	}),
+	schema: ({ image }) =>
+		z.strictObject({ track: text, date, cover: image(), ...platformAddresses }),
+});
+
 const photos = defineCollection({
 	loader: glob({
 		base: `${contentDir}/photos`,
@@ -110,4 +122,4 @@ const photos = defineCollection({
 		}),
 });
 
-export const collections = { releases, tracks, audio, news, photos };
+export const collections = { releases, tracks, audio, singles, news, photos };

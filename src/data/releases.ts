@@ -69,6 +69,12 @@ export const lyrics: Record<string, string> = Object.fromEntries(
 	releases.flatMap(({ tracks }) => tracks.map((track) => [track.id, track.lyrics])),
 );
 
+export const platformLinks = ({ spotify, appleMusic }: { spotify?: string; appleMusic?: string }) =>
+	[
+		{ label: "Add to Apple Music", href: appleMusic },
+		{ label: "Add to Spotify", href: spotify },
+	].flatMap(({ label, href }) => (href ? [{ label, href }] : []));
+
 export const catalogRelease = (release: (typeof releases)[number]): CatalogRelease => ({
 	slug: release.slug,
 	title: release.title,
@@ -76,10 +82,7 @@ export const catalogRelease = (release: (typeof releases)[number]): CatalogRelea
 	kind: release.kind,
 	year: release.date.slice(0, 4),
 	url: `/releases/${release.slug}/`,
-	links: [
-		{ label: "Add to Apple Music", href: release.appleMusic },
-		{ label: "Add to Spotify", href: release.spotify },
-	].flatMap(({ label, href }) => (href ? [{ label, href }] : [])),
+	links: platformLinks(release),
 	cover: { src: release.cover.src, size: release.cover.width },
 	archives: release.archives && downloads(release.archives),
 	tracks: release.tracks.map(({ id, title, audio, language, lyrics }) => ({

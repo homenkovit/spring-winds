@@ -2,42 +2,32 @@
 title: Never Regret
 ---
 
-PLACEHOLDER lyrics, verse 1, line 1
-PLACEHOLDER lyrics, verse 1, line 2
-PLACEHOLDER lyrics, verse 1, line 3
-PLACEHOLDER lyrics, verse 1, line 4
+It may take your time,
+To get it right
+Spread wings and fly
 
-PLACEHOLDER lyrics, verse 2, line 1
-PLACEHOLDER lyrics, verse 2, line 2
-PLACEHOLDER lyrics, verse 2, line 3
-PLACEHOLDER lyrics, verse 2, line 4
+Falling into dirt
+It always hurts,
+Don’t take it close to your heart
 
-PLACEHOLDER lyrics, verse 3, line 1
-PLACEHOLDER lyrics, verse 3, line 2
-PLACEHOLDER lyrics, verse 3, line 3
-PLACEHOLDER lyrics, verse 3, line 4
+And if you fall,
+Make sure you’ll get up
+And you will never forget
+And if you know
+You should let go,
+And you will never regret
 
-PLACEHOLDER lyrics, verse 4, line 1
-PLACEHOLDER lyrics, verse 4, line 2
-PLACEHOLDER lyrics, verse 4, line 3
-PLACEHOLDER lyrics, verse 4, line 4
+It may take your time
+To get it right
+Spread wings and fly
 
-PLACEHOLDER lyrics, verse 5, line 1
-PLACEHOLDER lyrics, verse 5, line 2
-PLACEHOLDER lyrics, verse 5, line 3
-PLACEHOLDER lyrics, verse 5, line 4
+It may take your time
+To realize
+While you’re hypnotized
 
-PLACEHOLDER lyrics, verse 6, line 1
-PLACEHOLDER lyrics, verse 6, line 2
-PLACEHOLDER lyrics, verse 6, line 3
-PLACEHOLDER lyrics, verse 6, line 4
-
-PLACEHOLDER lyrics, verse 7, line 1
-PLACEHOLDER lyrics, verse 7, line 2
-PLACEHOLDER lyrics, verse 7, line 3
-PLACEHOLDER lyrics, verse 7, line 4
-
-PLACEHOLDER lyrics, verse 8, line 1
-PLACEHOLDER lyrics, verse 8, line 2
-PLACEHOLDER lyrics, verse 8, line 3
-PLACEHOLDER lyrics, verse 8, line 4
+And if you fall,
+Make sure you’ll get up
+And you will never forget
+And if you know
+You should let go,
+And you will never regret

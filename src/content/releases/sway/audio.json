@@ -1,51 +1,52 @@
 {
+	"notUploaded": true,
 	"tracks": {
 		"01-taste-of-dust": {
-			"duration": 20,
-			"opus": "/audio/PLACEHOLDER/tone-1.mp4",
-			"mp3": "/audio/PLACEHOLDER/tone-1.mp3",
-			"flac": "/audio/PLACEHOLDER/tone.flac",
-			"wav": "/audio/PLACEHOLDER/tone.wav"
+			"duration": 135.6,
+			"opus": "sway/01-taste-of-dust.7cc99654c8.mp4",
+			"mp3": "sway/01-taste-of-dust.9ed3d8956a.mp3",
+			"flac": "sway/01-taste-of-dust.cd8aad7204.flac",
+			"wav": "sway/01-taste-of-dust.247ca8466f.wav"
 		},
 		"02-never-regret": {
-			"duration": 20,
-			"opus": "/audio/PLACEHOLDER/tone-2.mp4",
-			"mp3": "/audio/PLACEHOLDER/tone-2.mp3",
-			"flac": "/audio/PLACEHOLDER/tone.flac",
-			"wav": "/audio/PLACEHOLDER/tone.wav"
+			"duration": 211.95,
+			"opus": "sway/02-never-regret.098fec4738.mp4",
+			"mp3": "sway/02-never-regret.432fbab0d7.mp3",
+			"flac": "sway/02-never-regret.ad53f85246.flac",
+			"wav": "sway/02-never-regret.025ecb6078.wav"
 		},
 		"03-chasing-tomorrow": {
-			"duration": 20,
-			"opus": "/audio/PLACEHOLDER/tone-1.mp4",
-			"mp3": "/audio/PLACEHOLDER/tone-1.mp3",
-			"flac": "/audio/PLACEHOLDER/tone.flac",
-			"wav": "/audio/PLACEHOLDER/tone.wav"
+			"duration": 271.91,
+			"opus": "sway/03-chasing-tomorrow.99ccaab73f.mp4",
+			"mp3": "sway/03-chasing-tomorrow.b6438379e5.mp3",
+			"flac": "sway/03-chasing-tomorrow.3daaaeb8d0.flac",
+			"wav": "sway/03-chasing-tomorrow.808dfdd087.wav"
 		},
 		"04-laugh-and-cry": {
-			"duration": 20,
-			"opus": "/audio/PLACEHOLDER/tone-2.mp4",
-			"mp3": "/audio/PLACEHOLDER/tone-2.mp3",
-			"flac": "/audio/PLACEHOLDER/tone.flac",
-			"wav": "/audio/PLACEHOLDER/tone.wav"
+			"duration": 311,
+			"opus": "sway/04-laugh-and-cry.b58b138e94.mp4",
+			"mp3": "sway/04-laugh-and-cry.7bac3bad12.mp3",
+			"flac": "sway/04-laugh-and-cry.c788e37248.flac",
+			"wav": "sway/04-laugh-and-cry.062ab748f3.wav"
 		},
 		"05-the-places-you-walk": {
-			"duration": 20,
-			"opus": "/audio/PLACEHOLDER/tone-1.mp4",
-			"mp3": "/audio/PLACEHOLDER/tone-1.mp3",
-			"flac": "/audio/PLACEHOLDER/tone.flac",
-			"wav": "/audio/PLACEHOLDER/tone.wav"
+			"duration": 167,
+			"opus": "sway/05-the-places-you-walk.fedc705d46.mp4",
+			"mp3": "sway/05-the-places-you-walk.a7e707dfbc.mp3",
+			"flac": "sway/05-the-places-you-walk.4858cf86ed.flac",
+			"wav": "sway/05-the-places-you-walk.fd34e60657.wav"
 		},
 		"06-worlds-collapsed": {
-			"duration": 20,
-			"opus": "/audio/PLACEHOLDER/tone-2.mp4",
-			"mp3": "/audio/PLACEHOLDER/tone-2.mp3",
-			"flac": "/audio/PLACEHOLDER/tone.flac",
-			"wav": "/audio/PLACEHOLDER/tone.wav"
+			"duration": 272,
+			"opus": "sway/06-worlds-collapsed.0f1aaab385.mp4",
+			"mp3": "sway/06-worlds-collapsed.0eb7f4f2fb.mp3",
+			"flac": "sway/06-worlds-collapsed.49b9f849e4.flac",
+			"wav": "sway/06-worlds-collapsed.d5130f0443.wav"
 		}
 	},
 	"archives": {
-		"mp3": "/audio/PLACEHOLDER/archive-mp3.zip",
-		"flac": "/audio/PLACEHOLDER/archive-flac.zip",
-		"wav": "/audio/PLACEHOLDER/archive-wav.zip"
+		"mp3": "sway/sway-mp3.65c1f3f9e1.zip",
+		"flac": "sway/sway-flac.f9bd46f613.zip",
+		"wav": "sway/sway-wav.0ab7d380d5.zip"
 	}
 }

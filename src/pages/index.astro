@@ -21,9 +21,13 @@ import styles from "./_index.module.css";
 				<NewsItem item={item.news} />
 			) : (
 				<div class={styles.release}>
-					<ReleaseItem release={item.release} view="tiles" eager={index < 2} />
+					<ReleaseItem release={item.release} view="tiles" song={item.song} eager={index < 2} />
 				</div>
 			),
 		)}
+		<section class={styles.about}>
+			<h2 class={hidden.text}>About the band</h2>
+			{band.description.split("\n\n").map((paragraph) => <p>{paragraph}</p>)}
+		</section>
 	</div>
 </BaseLayout>

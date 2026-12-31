@@ -88,7 +88,7 @@ test("the home page mixes news and releases by date, and news go first on the sa
 }) => {
 	await page.goto("/");
 	const articles = page.getByRole("main").getByRole("article");
-	await expect(articles).toHaveCount(4);
+	await expect(articles).toHaveCount(5);
 	await expect(articles.nth(0)).toContainText("Lone Star is out.");
 	await expect(articles.nth(0)).toContainText("May 1, 2021");
 	await expect(articles.nth(1).getByRole("heading")).toHaveText("Lone Star");
@@ -96,6 +96,26 @@ test("the home page mixes news and releases by date, and news go first on the sa
 	await expect(articles.nth(3).getByRole("heading")).toHaveText("Harbor");
 	await expect(articles.nth(2).getByRole("link")).toHaveAttribute("target", "_blank");
 	await expect(articles.nth(0).getByRole("link")).not.toHaveAttribute("target");
+});
+
+test("a single from an album looks like a release and plays its song from the album", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const single = page.getByRole("main").getByRole("article").last();
+	await expect(single.getByRole("heading")).toHaveText("Old Pier");
+	await expect(single).toContainText("Single 2020");
+	await expect(single.getByRole("link", { name: "Add to Spotify" })).toHaveAttribute(
+		"href",
+		"https://open.spotify.com/album/old-pier",
+	);
+	await single.getByRole("button", { name: "Play Old Pier" }).click();
+	await expect(single.getByRole("button", { name: "Pause Old Pier" })).toBeVisible();
+	const bar = page.locator("site-player [data-now]");
+	await expect(bar).toContainText("Harbor");
+	await expect(bar).toContainText("Old Pier");
+	await single.getByRole("link", { name: "Old Pier", exact: true }).click();
+	await expect(page).toHaveURL(/\/releases\/harbor\/$/);
 });
 
 test("the releases page keeps the chosen view", async ({ page }) => {

@@ -19,10 +19,12 @@ export interface ReleaseItemOptions {
 	/** Its title is the heading of the page, and a single shows its lyrics at once. */
 	ownPage?: boolean;
 	lyrics?: Lyrics;
+	/** The id of a track: the cover plays it, and then what follows it in the release. */
+	song?: string;
 }
 
 export const releaseItem = (release: CatalogRelease, options: ReleaseItemOptions) => {
-	const { view, eager, ownPage } = options;
+	const { view, eager, ownPage, song } = options;
 	return html`
 	<release-item data-release="${release.slug}" ${view !== undefined && html`data-view="${view}"`}>
 		<article class="${styles.item}">
@@ -32,6 +34,7 @@ export const releaseItem = (release: CatalogRelease, options: ReleaseItemOptions
 					<div class="${styles.play}">
 						${playButton({
 							releaseSlug: release.slug,
+							trackId: song,
 							name: release.title,
 							contents: html`<span class="${styles.disc}">${playIcon(22)}</span>`,
 						})}

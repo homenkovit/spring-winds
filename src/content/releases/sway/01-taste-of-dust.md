@@ -2,42 +2,20 @@
 title: Taste of Dust
 ---
 
-PLACEHOLDER lyrics, verse 1, line 1
-PLACEHOLDER lyrics, verse 1, line 2
-PLACEHOLDER lyrics, verse 1, line 3
-PLACEHOLDER lyrics, verse 1, line 4
+It seems to me I’ve fallen in too deep
+Much time has passed but it still keeps me
+I can’t let go and though it tastes like dust
+When I see you, it goes through me
 
-PLACEHOLDER lyrics, verse 2, line 1
-PLACEHOLDER lyrics, verse 2, line 2
-PLACEHOLDER lyrics, verse 2, line 3
-PLACEHOLDER lyrics, verse 2, line 4
+I can’t say no,
+I can’t say no,
+I can’t say no to you
 
-PLACEHOLDER lyrics, verse 3, line 1
-PLACEHOLDER lyrics, verse 3, line 2
-PLACEHOLDER lyrics, verse 3, line 3
-PLACEHOLDER lyrics, verse 3, line 4
+My heart is broken by your fears
+And although we don’t mean a sin,
+It is like we’re both sank in lust
+Nothing left but darkness in me
 
-PLACEHOLDER lyrics, verse 4, line 1
-PLACEHOLDER lyrics, verse 4, line 2
-PLACEHOLDER lyrics, verse 4, line 3
-PLACEHOLDER lyrics, verse 4, line 4
-
-PLACEHOLDER lyrics, verse 5, line 1
-PLACEHOLDER lyrics, verse 5, line 2
-PLACEHOLDER lyrics, verse 5, line 3
-PLACEHOLDER lyrics, verse 5, line 4
-
-PLACEHOLDER lyrics, verse 6, line 1
-PLACEHOLDER lyrics, verse 6, line 2
-PLACEHOLDER lyrics, verse 6, line 3
-PLACEHOLDER lyrics, verse 6, line 4
-
-PLACEHOLDER lyrics, verse 7, line 1
-PLACEHOLDER lyrics, verse 7, line 2
-PLACEHOLDER lyrics, verse 7, line 3
-PLACEHOLDER lyrics, verse 7, line 4
-
-PLACEHOLDER lyrics, verse 8, line 1
-PLACEHOLDER lyrics, verse 8, line 2
-PLACEHOLDER lyrics, verse 8, line 3
-PLACEHOLDER lyrics, verse 8, line 4
+I can’t say no,
+I can’t say no,
+I can’t say no to you
