@@ -3,6 +3,7 @@ import NewsItem from "../components/NewsItem/NewsItem.astro";
 import ReleaseItem from "../components/ReleaseItem.astro";
 import { band } from "../data/band";
 import { feed } from "../data/feed";
+import { formatDate } from "../data/format-date";
 import { homeData } from "../data/structured-data";
 import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
 import hidden from "../styles/visually-hidden.module.css";
@@ -22,6 +23,12 @@ import styles from "./_index.module.css";
 			) : (
 				<div class={styles.release}>
 					<ReleaseItem release={item.release} view="tiles" song={item.song} eager={index < 2} />
+					{item.announcement && (
+						<div class={styles.announcement}>
+							<p>{item.announcement}</p>
+							<time datetime={item.date}>{formatDate(item.date)}</time>
+						</div>
+					)}
 				</div>
 			),
 		)}

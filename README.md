@@ -100,6 +100,10 @@ spotify: https://open.spotify.com/album/...
 appleMusic: https://music.apple.com/album/...
 ```
 
+### Add a caption
+
+`announcement` in `release.yaml` or `single.yaml` is what the band wrote when the music came out. The home page shows it under the release with the full date. Line breaks stay: `announcement: |` and the lines below it, indented.
+
 ### Add news
 
 A Markdown file in `src/content/news` with a `date`. The text goes below the second `---` and may not be empty. The home page shows news and releases together, newest first. Links to other sites open in a new tab by themselves.

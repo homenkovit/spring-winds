@@ -32,6 +32,7 @@ export interface ReleaseEntry {
 		cover: CoverImage;
 		spotify?: string;
 		appleMusic?: string;
+		announcement?: string;
 	};
 }
 

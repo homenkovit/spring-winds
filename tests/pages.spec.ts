@@ -105,6 +105,9 @@ test("a single from an album looks like a release and plays its song from the al
 	const single = page.getByRole("main").getByRole("article").last();
 	await expect(single.getByRole("heading")).toHaveText("Old Pier");
 	await expect(single).toContainText("Single 2020");
+	const main = page.getByRole("main");
+	await expect(main.getByText("Our first song.")).toBeVisible();
+	await expect(main.getByText("March 1, 2020")).toBeVisible();
 	await expect(single.getByRole("link", { name: "Add to Spotify" })).toHaveAttribute(
 		"href",
 		"https://open.spotify.com/album/old-pier",

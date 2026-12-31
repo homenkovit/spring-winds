@@ -22,5 +22,5 @@ export const singles = (await getCollection("singles")).map(({ id, data }) => {
 		archives: undefined,
 		tracks: [track],
 	};
-	return { date, release, song: trackId };
+	return { date, release, song: trackId, announcement: data.announcement };
 });

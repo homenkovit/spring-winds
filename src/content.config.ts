@@ -26,6 +26,9 @@ const withFileName = (photo: unknown) => {
 	return { ...(photo as object), name: image.replace(/^.*\//, "").replace(/\.\w+$/, "") };
 };
 
+/** What the band wrote when it came out, for the home page. */
+const announcement = text.optional();
+
 const platformAddresses = { spotify: z.url().optional(), appleMusic: z.url().optional() };
 
 const releases = defineCollection({
@@ -41,6 +44,7 @@ const releases = defineCollection({
 			date,
 			cover: image(),
 			...platformAddresses,
+			announcement,
 		}),
 });
 
@@ -99,7 +103,7 @@ const singles = defineCollection({
 		generateId: folderName,
 	}),
 	schema: ({ image }) =>
-		z.strictObject({ track: text, date, cover: image(), ...platformAddresses }),
+		z.strictObject({ track: text, date, cover: image(), ...platformAddresses, announcement }),
 });
 
 const photos = defineCollection({
