@@ -57,9 +57,9 @@ test("music goes on through links and the back button", async ({ page }) => {
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Releases");
 	await page.getByRole("main").getByRole("link", { name: "Lone Star" }).click();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lone Star");
-	await expect(page.getByRole("listitem").getByRole("button").first()).toHaveAccessibleName(
-		"Pause Lone Star",
-	);
+	await expect(
+		page.getByRole("main").getByRole("listitem").getByRole("button").first(),
+	).toHaveAccessibleName("Pause Lone Star");
 	await nav.getByRole("link", { name: "Photo" }).click();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Photo");
 	await page.goBack();

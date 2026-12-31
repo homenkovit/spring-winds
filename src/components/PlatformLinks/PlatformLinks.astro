@@ -1,8 +1,15 @@
 ---
-import { type Platform, platforms } from "../../data/platforms";
+import { morePlatforms, type Platform, platforms } from "../../data/platforms";
 import appleMusic from "./icons/apple-music.svg";
 import bandcamp from "./icons/bandcamp.svg";
+import deezer from "./icons/deezer.svg";
+import facebook from "./icons/facebook.svg";
+import instagram from "./icons/instagram.svg";
+import soundcloud from "./icons/soundcloud.svg";
 import spotify from "./icons/spotify.svg";
+import tidal from "./icons/tidal.svg";
+import yandexMusic from "./icons/yandex-music.svg";
+import youtube from "./icons/youtube.svg";
 import youtubeMusic from "./icons/youtube-music.svg";
 import styles from "./PlatformLinks.module.css";
 
@@ -11,6 +18,13 @@ const icons: Record<Platform["id"], ImageMetadata> = {
 	"youtube-music": youtubeMusic,
 	"apple-music": appleMusic,
 	bandcamp,
+	instagram,
+	youtube,
+	facebook,
+	deezer,
+	tidal,
+	soundcloud,
+	"yandex-music": yandexMusic,
 };
 const linked = platforms.filter(({ href }) => href);
 ---
@@ -23,4 +37,24 @@ const linked = platforms.filter(({ href }) => href);
 			</a>
 		</li>
 	))}
+	<li class={styles.more}>
+		<button
+			class={styles.moreButton}
+			type="button"
+			popovertarget="more-platforms"
+			aria-label="more platforms"
+		>
+			more
+		</button>
+		<ul class={styles.menu} id="more-platforms" popover>
+			{morePlatforms.map(({ id, name, href }) => (
+				<li>
+					<a class={styles.menuLink} href={href} target="_blank" rel="noopener">
+						<img src={icons[id].src} alt="" width="20" height="20">
+						{name}
+					</a>
+				</li>
+			))}
+		</ul>
+	</li>
 </ul>

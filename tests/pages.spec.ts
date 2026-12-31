@@ -215,3 +215,20 @@ for (const [what, height, stays] of [
 		}
 	});
 }
+
+test("more opens the band's other pages, also from the keyboard", async ({ page }) => {
+	await page.goto("/");
+	const header = page.getByRole("banner");
+	const more = header.getByRole("button", { name: "more platforms" });
+	const instagram = header.getByRole("link", { name: "Instagram" });
+	await expect(instagram).toBeHidden();
+	await more.focus();
+	await page.keyboard.press("Enter");
+	await expect(instagram).toBeInViewport({ ratio: 1 });
+	await expect(instagram).toHaveAttribute("target", "_blank");
+	await page.keyboard.press("Tab");
+	await expect(instagram).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(instagram).toBeHidden();
+	await expect(more).toBeFocused();
+});

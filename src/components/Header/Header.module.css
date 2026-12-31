@@ -54,6 +54,8 @@
 	grid-template: "platforms" 66px "title" auto "nav" auto / 1fr;
 	box-sizing: border-box;
 	padding: 18px var(--page-gutter) 12px;
+	/* The photo has light spots, where white text would be hard to read. Darker only behind the text. */
+	background: linear-gradient(to top, rgb(22 0 33 / 29%) 2.6rem, rgb(22 0 33 / 14%) 5rem);
 }
 
 .title {
@@ -97,7 +99,7 @@
 	justify-self: end;
 }
 
-.header a:focus-visible {
+.header :is(a, button):focus-visible {
 	outline: 2px solid white;
 	outline-offset: 4px;
 }
@@ -119,6 +121,7 @@
 		grid-template-rows: auto 1fr auto;
 		min-height: var(--header-height);
 		padding-block: 20px 18px;
+		background: linear-gradient(to right, rgb(22 0 33 / 14%) 36rem, transparent 50rem);
 	}
 
 	.title {
@@ -147,6 +150,10 @@
 	.title {
 		align-self: start;
 	}
+
+	.link {
+		font-weight: 600;
+	}
 }
 
 /* The title moves down inside the header to the menu while the header scrolls away. */
@@ -157,8 +164,8 @@
 	}
 }
 
-/* So do the links, where all four fit next to the title. */
-@media (width >= 43rem) and (height >= 50rem) {
+/* So do the links, where they all fit next to the title. */
+@media (width >= 45rem) and (height >= 50rem) {
 	.platforms {
 		position: sticky;
 		top: 20px;
@@ -171,7 +178,7 @@
 }
 
 /* Here the links have a row of their own, and must be able to leave it. */
-@media (43rem <= width < 68.75rem) and (height >= 50rem) {
+@media (45rem <= width < 68.75rem) and (height >= 50rem) {
 	.content {
 		grid-template-rows: 32px 1fr auto;
 	}

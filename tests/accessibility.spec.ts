@@ -41,6 +41,13 @@ for (const [width, height] of [
 			});
 		}
 
+		test("the menu of other platforms has no accessibility errors", async ({ page }) => {
+			await page.goto("/");
+			await page.getByRole("button", { name: "more platforms" }).click();
+			await expect(page.getByRole("link", { name: "Instagram" })).toBeVisible();
+			await expectAccessible(page);
+		});
+
 		test("the current song and the player's windows have no accessibility errors", async ({
 			page,
 		}) => {

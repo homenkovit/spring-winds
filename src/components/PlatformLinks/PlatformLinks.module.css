@@ -1,5 +1,6 @@
 .list {
 	display: flex;
+	align-items: center;
 	/* The links are larger than the icons, for fingers. */
 	gap: 12px;
 	margin: -6px;
@@ -24,4 +25,99 @@
 	.link:hover .icon {
 		scale: 1.08;
 	}
+}
+
+.moreButton {
+	padding: 0 6px;
+	border: 0;
+	font-size: 1.125rem;
+	color: inherit;
+	/* The word is thin and small, and the photo under it can be light. */
+	text-shadow:
+		0 0 3px var(--dark),
+		0 0 8px var(--dark),
+		0 0 16px var(--dark);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	background: none;
+}
+
+@media (hover: hover) {
+	.moreButton:hover {
+		text-decoration-thickness: 2px;
+	}
+}
+
+/* Browsers without anchor positioning show the menu in the middle of the screen. */
+.menu {
+	min-width: 11rem;
+	padding: 0;
+	overflow: hidden auto;
+	border: 1px solid var(--dark);
+	border-radius: 4px;
+	list-style: none;
+	color: var(--dark);
+	background: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.menu:popover-open {
+		transition: opacity 0.15s ease-out;
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+}
+
+@supports (anchor-scope: all) {
+	.more {
+		anchor-scope: --more-button;
+	}
+
+	.moreButton {
+		anchor-name: --more-button;
+	}
+
+	.menu {
+		position-anchor: --more-button;
+		position-area: bottom span-left;
+		/* The header may scroll away with the button. */
+		position-visibility: anchors-visible;
+		inset: auto;
+		max-height: calc(100% - 12px);
+		box-sizing: border-box;
+		/* In line with the word, not with the larger area that takes the click. */
+		margin: 6px 6px 6px 0;
+	}
+}
+
+.menuLink {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 2.75rem;
+	padding: 0.4rem 16px;
+	font-size: 1rem;
+	text-decoration: none;
+}
+
+.menu li + li {
+	border-top: 1px solid var(--dark);
+}
+
+@media (hover: hover) {
+	.menuLink:hover {
+		background: var(--accent);
+	}
+}
+
+.menuLink:active {
+	background: var(--violet);
+}
+
+.menu .menuLink:focus-visible {
+	outline: 2px solid var(--dark);
+	outline-offset: -4px;
 }
