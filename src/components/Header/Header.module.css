@@ -168,6 +168,8 @@
 /* The title moves down inside the header to the menu while the header scrolls away. */
 @media (width >= 37.5rem) and (height >= 50rem) {
 	.title {
+		/* In the middle between the links and the menu. */
+		--top: calc(52px + (var(--header-height) - 70px - 2.95rem - 3.3rem) / 2);
 		position: sticky;
 		top: 20px;
 	}
@@ -176,6 +178,7 @@
 /* So do the links, where they all fit next to the title. */
 @media (width >= 45rem) and (height >= 50rem) {
 	.platforms {
+		--top: 20px;
 		position: sticky;
 		top: 20px;
 		display: grid;
@@ -194,6 +197,61 @@
 
 	.platforms {
 		grid-row: 1 / 3;
+	}
+}
+
+@media (width >= 68.75rem) and (height >= 50rem) {
+	.title,
+	.platforms {
+		--top: 42px;
+	}
+}
+
+/*
+ * Safari draws a sticky element inside another one in the wrong place after scrolling up, so an
+ * animation does the same. --top is where the element is before scrolling.
+ */
+@supports (animation-timeline: scroll()) {
+	@media (width >= 37.5rem) and (height >= 50rem) {
+		.title,
+		.platforms {
+			--stuck-from: calc(var(--top) - 20px);
+			--stuck-to: calc(var(--header-height) - var(--header-stuck));
+			position: relative;
+			top: 0;
+			/* Not the shorthand: the build would put the timeline into it, which browsers reject. */
+			animation-name: stay-on-screen;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: scroll(root);
+			animation-range: var(--stuck-from) var(--stuck-to);
+		}
+	}
+
+	@media (37.5rem <= width < 45rem) and (height >= 50rem) {
+		.platforms {
+			animation-name: none;
+		}
+	}
+}
+
+/*
+ * Safari before 26 has no such animations. A fixed background makes it scroll the page in the main
+ * thread, where the place of the sticky elements is right. Only Safari knows this font, and others
+ * do not need the slower scrolling.
+ */
+@supports (not (animation-timeline: scroll())) and (font: -apple-system-body) {
+	@media (width >= 37.5rem) and (height >= 50rem) {
+		.content {
+			background-attachment: fixed;
+		}
+	}
+}
+
+@keyframes stay-on-screen {
+	to {
+		/* Not translate: Firefox ignores it when it places the menu of "more". */
+		top: max(0px, var(--stuck-to) - var(--stuck-from));
 	}
 }
 
