@@ -1,6 +1,6 @@
 # Spring Winds
 
-The band's website. The header, the player, the home page, the releases and the photos follow the mockups; drawn pictures stand in for the photos and test tones for the music.
+The band's website. The header, the player, the home page, the releases and the photos follow the mockups; drawn pictures stand in for the photos in the header and test tones for the music.
 
 Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
 
@@ -126,7 +126,7 @@ link:
 
 ### Add a photo album
 
-A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`, `place`, `date`, `photographer` if known, with a `name` and a `url`, and `photos`, a list where each photo has `image` and `alt`, its description for people who cannot see it. The name of the folder and of each file become the address, as in `/photo/my-album/#stage`, so renaming one breaks links to it.
+A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`, `place`, `date`, `photographer` if known, with a `name` and a `url`, and `photos`, a list where each photo has `image` and `alt`, its description for people who cannot see it. Keep the pictures at most 2560px on the long side and without metadata: a camera or a phone may write down the place and its owner. The first photo is the cover of the album. The name of the folder and of each file become the address, as in `/photo/my-album/#stage`, so renaming one breaks links to it.
 
 ### About the band
 

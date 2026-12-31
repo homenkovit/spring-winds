@@ -25,6 +25,8 @@
 	height: auto;
 	aspect-ratio: 3 / 2;
 	object-fit: cover;
+	/* Faces are near the top of upright photos. */
+	object-position: 50% 15%;
 	border-radius: 4px;
 	transition: filter 0.2s;
 }
