@@ -11,6 +11,7 @@
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"music": "node --env-file-if-exists=.env scripts/music/publish.ts",
+		"news:link": "node scripts/news/link.ts",
 		"test:unit": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
 		"test:e2e": "playwright test"
 	},

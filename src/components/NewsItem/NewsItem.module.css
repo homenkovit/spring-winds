@@ -8,17 +8,17 @@
 	overflow-wrap: break-word;
 }
 
-.item p {
+.text p {
 	margin: 0 0 0.75rem;
 	text-wrap: pretty;
 }
 
-.item img {
+.text img {
 	height: auto;
 	border-radius: 4px;
 }
 
-.item a:hover {
+.text a:hover {
 	color: var(--violet-dark);
 }
 

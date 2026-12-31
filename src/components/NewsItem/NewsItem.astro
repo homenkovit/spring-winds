@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, render } from "astro:content";
 import { formatDate } from "../../data/format-date";
+import LinkCard from "../LinkCard/LinkCard.astro";
 import NewTabLinks from "../NewTabLinks.astro";
 import styles from "./NewsItem.module.css";
 
@@ -13,6 +14,9 @@ const { Content } = await render(item);
 ---
 
 <article class={styles.item}>
-	<NewTabLinks><Content /></NewTabLinks>
+	<div class={styles.text}>
+		<NewTabLinks><Content /></NewTabLinks>
+	</div>
+	{item.data.link && <LinkCard {...item.data.link} />}
 	<time class={styles.date} datetime={item.data.date}>{formatDate(item.data.date)}</time>
 </article>

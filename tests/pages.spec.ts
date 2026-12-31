@@ -94,7 +94,9 @@ test("the home page mixes news and releases by date, and news go first on the sa
 	await expect(articles.nth(1).getByRole("heading")).toHaveText("Lone Star");
 	await expect(articles.nth(2)).toContainText("The van is fixed.");
 	await expect(articles.nth(3).getByRole("heading")).toHaveText("Harbor");
-	await expect(articles.nth(2).getByRole("link")).toHaveAttribute("target", "_blank");
+	const links = articles.nth(2).getByRole("link");
+	await expect(links).toHaveText(["the photos", /Night Show #12\s*Example Radio/]);
+	for (const link of await links.all()) await expect(link).toHaveAttribute("target", "_blank");
 	await expect(articles.nth(0).getByRole("link")).not.toHaveAttribute("target");
 });
 

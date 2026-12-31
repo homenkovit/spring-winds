@@ -1,0 +1,46 @@
+.card {
+	display: flex;
+	max-width: 480px;
+	margin: 0 auto 0.75rem;
+	overflow: hidden;
+	border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: 4px;
+	box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+	font-size: 1rem;
+	font-weight: 400;
+	line-height: 1.35;
+	text-align: start;
+	text-decoration: none;
+}
+
+.picture {
+	flex: none;
+	width: 36%;
+	height: auto;
+	min-height: 104px;
+	object-fit: cover;
+}
+
+.text {
+	display: grid;
+	align-content: center;
+	gap: 0.25rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding: 0.75rem 14px;
+}
+
+.source {
+	font-size: 0.875rem;
+	color: var(--grey);
+}
+
+.card:hover {
+	color: var(--violet-dark);
+}
+
+@media (hover: hover) {
+	.card:hover {
+		border-color: currentColor;
+	}
+}

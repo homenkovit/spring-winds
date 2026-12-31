@@ -92,7 +92,19 @@ const audio = defineCollection({
 
 const news = defineCollection({
 	loader: glob({ base: `${contentDir}/news`, pattern: "**/*.md" }),
-	schema: z.strictObject({ date }),
+	schema: ({ image }) =>
+		z.strictObject({
+			date,
+			/** Shown as a card. Kept here, because pages and pictures on other sites disappear. */
+			link: z
+				.strictObject({
+					url: z.url({ protocol: /^https?$/ }),
+					title: text,
+					source: text,
+					image: image().optional(),
+				})
+				.optional(),
+		}),
 });
 
 /** Songs of an album that came out before it. The album has their audio and lyrics. */

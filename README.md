@@ -108,6 +108,22 @@ appleMusic: https://music.apple.com/album/...
 
 A Markdown file in `src/content/news` with a `date`. The text goes below the second `---` and may not be empty. The home page shows news and releases together, newest first. Links to other sites open in a new tab by themselves.
 
+A `link` shows a card under the text, with a title, the name of the site and a picture. For a repost of a show or a playlist write the news first, then let a command fill the card from the page:
+
+```sh
+pnpm news:link src/content/news/2019-09-20-thursday-thing.md https://soundcloud.com/...
+```
+
+It asks the page once and keeps the title and the picture here, because on other sites they disappear. Some sites do not answer it, such as decayfm.com, or give no picture, such as Facebook. Then write the card by hand; `image` is optional:
+
+```yaml
+link:
+  url: "https://decayfm.com/..."
+  title: "New Tracks Weekend"
+  source: "DKFM Shoegaze Radio"
+  image: "./2019-08-03-weekend.jpg" # next to the news
+```
+
 ### Add a photo album
 
 A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`, `place`, `date`, `photographer` if known, with a `name` and a `url`, and `photos`, a list where each photo has `image` and `alt`, its description for people who cannot see it. The name of the folder and of each file become the address, as in `/photo/my-album/#stage`, so renaming one breaks links to it.

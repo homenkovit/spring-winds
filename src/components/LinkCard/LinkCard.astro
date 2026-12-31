@@ -1,0 +1,19 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import styles from "./LinkCard.module.css";
+
+type Props = NonNullable<CollectionEntry<"news">["data"]["link"]>;
+
+const { url, title, source, image } = Astro.props;
+---
+
+<a class={styles.card} href={url} target="_blank" rel="noopener">
+	{image && (
+		<Image class={styles.picture} src={image} alt="" widths={[180, 360, 540]} sizes="180px" />
+	)}
+	<span class={styles.text}>
+		<span>{title}</span>
+		<span class={styles.source}>{source}</span>
+	</span>
+</a>

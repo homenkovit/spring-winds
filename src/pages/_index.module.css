@@ -35,6 +35,18 @@
 	line-height: 1.5;
 }
 
+.about::before {
+	content: "";
+	display: block;
+	height: 40px;
+	margin-bottom: var(--space);
+	background: var(--violet);
+	mask:
+		linear-gradient(to right, transparent, black 20% 80%, transparent),
+		url("./_wind.svg") center no-repeat;
+	mask-composite: intersect;
+}
+
 .about p {
 	margin: 0;
 	text-wrap: pretty;
