@@ -1,0 +1,12 @@
+{
+	"name": "spring-winds",
+	"compatibility_date": "2026-12-31",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	},
+	"routes": [{ "pattern": "springwinds.band", "custom_domain": true }],
+	// Otherwise the site would have a second public address.
+	"workers_dev": false,
+	"preview_urls": false
+}

@@ -10,6 +10,8 @@ Free downloads, FLAC included, make traffic the main cost. A CDN is required.
 
 Host the static site on Cloudflare and the audio in R2, which does not charge for outgoing traffic.
 
+The site is static files on Cloudflare Workers, which Cloudflare recommends over Pages for new sites. GitHub Actions publishes it with Wrangler after all checks have passed. Cloudflare's own builds need no key in GitHub, but do not wait for the tests, so a broken player could go live.
+
 ## Alternatives
 
 - Amazon S3 with CloudFront: works, but its free plan limits monthly traffic.
