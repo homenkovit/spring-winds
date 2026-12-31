@@ -19,5 +19,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm check:types
       - run: pnpm test:unit
+      # Astro keeps the pictures it has resized here. Without them the build takes a minute longer.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: images-${{ hashFiles('src/**', 'pnpm-lock.yaml') }}
+          restore-keys: images-
       - run: pnpm build
       - run: pnpm test:e2e
