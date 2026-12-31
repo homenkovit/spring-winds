@@ -26,4 +26,4 @@ jobs:
           key: images-${{ hashFiles('src/**', 'pnpm-lock.yaml') }}
           restore-keys: images-
       - run: pnpm build
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --workers=2 --fully-parallel
