@@ -7,6 +7,8 @@ export async function run(
 	{ cwd, input = "" }: { cwd?: string; input?: string } = {},
 ): Promise<string> {
 	const running = promisify(execFile)(program, args, { cwd });
+	// A program may finish without reading its input. Whether it failed, its exit code tells.
+	running.child.stdin?.on("error", () => {});
 	running.child.stdin?.end(input);
 	try {
 		return (await running).stdout;
