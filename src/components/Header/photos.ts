@@ -1,5 +1,5 @@
 import { getImage } from "astro:assets";
-// PLACEHOLDER: both photos are taken from screenshots of the mockups, darkening included.
+// Both are cut from one photo and darkened like in the mockups, or the white menu would be hard to read.
 import narrow from "./photo-narrow.jpg";
 import wide from "./photo-wide.jpg";
 

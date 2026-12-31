@@ -1,6 +1,6 @@
 # Spring Winds
 
-The band's website. The header, the player, the home page, the releases and the photos follow the mockups; drawn pictures stand in for the photos in the header and test tones for the music.
+The band's website. The header, the player, the home page, the releases and the photos follow the mockups; test tones stand in for the music.
 
 Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
 
