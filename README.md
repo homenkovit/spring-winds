@@ -140,7 +140,7 @@ The icons in the header come from `src/data/platforms.ts`. A platform without an
 
 ## Publishing
 
-Every push to `main` publishes the site to springwinds.band, but only after all checks in CI have passed. The settings are in `wrangler.jsonc`, the headers in `public/_headers`. Wrangler runs only in CI, with the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` of the GitHub repository.
+Every push to `main` publishes the site to springwinds.band, but only after all checks in CI have passed. The settings are in `wrangler.jsonc`. Wrangler runs only in CI, with the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` of the GitHub repository.
 
 ## Browser tests
 
