@@ -1,6 +1,6 @@
 # Spring Winds
 
-The band's website. The header, the player, the home page, the releases and the photos follow the mockups; test tones stand in for the music.
+The band's website. The header, the player, the home page, the releases and the photos follow the mockups.
 
 Plan: [docs/plan.md](docs/plan.md). Decisions: [docs/adr/](docs/adr/).
 
@@ -86,7 +86,7 @@ R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 ```
 
-In `audio.json` a path that starts with `/` is a file in `public`. Only test tones are there.
+In `audio.json` a path that starts with `/` is a file in `public`. Only the test tones of `tests/site` are there.
 
 ### Add a single from an album
 
