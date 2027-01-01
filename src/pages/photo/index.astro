@@ -23,6 +23,7 @@ import styles from "./_photo.module.css";
 							widths={[400, 640, 800, 1200]}
 							sizes="(width < 37.5rem) 150vw, (width < 68.75rem) 75vw, 560px"
 							loading={index < 3 ? "eager" : "lazy"}
+							fetchpriority={index === 0 ? "high" : undefined}
 						/>
 						<span class={styles.title}>{data.title}</span>
 						<span>{data.place}</span>
