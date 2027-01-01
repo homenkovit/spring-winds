@@ -27,6 +27,7 @@ const ratio = ({ width, height }: { width: number; height: number }) =>
 						widths={[400, 640, 800, 1200, 1600]}
 						sizes="(width < 37.5rem) calc(100vw - 32px), (width < 68.75rem) calc(50vw - 50px), (width < 120rem) calc(50vw - 150px), calc(33vw - 100px)"
 						loading={index < 4 ? "eager" : "lazy"}
+						fetchpriority={index === 0 ? "high" : undefined}
 					/>
 				</a>
 			</li>

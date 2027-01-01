@@ -46,6 +46,16 @@ test("photos turn over by arrows and keys, and back closes them at once", async 
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Photo");
 });
 
+for (const path of ["/photo/", album]) {
+	test(`the first picture of ${path} loads before the others`, async ({ page }) => {
+		await page.goto(path);
+		const pictures = page.locator("main li img");
+		await expect(pictures.first()).toHaveAttribute("fetchpriority", "high");
+		await expect(pictures.first()).toHaveAttribute("loading", "eager");
+		await expect(page.locator("main img[fetchpriority]")).toHaveCount(1);
+	});
+}
+
 test("an album says where and when it was, and who took the photos", async ({ page }) => {
 	await page.goto("/photo/");
 	const link = page.getByRole("main").getByRole("link", { name: "Pier Night" });
