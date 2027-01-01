@@ -51,7 +51,7 @@
 .content {
 	position: relative;
 	display: grid;
-	grid-template: "platforms" 66px "title" auto "nav" auto / 1fr;
+	grid-template: "email platforms" 66px "title title" auto "nav nav" auto / auto minmax(0, 1fr);
 	box-sizing: border-box;
 	padding: 18px var(--page-gutter) 12px;
 	/* The photo has light spots, where white text would be hard to read. Darker only behind the text. */
@@ -103,7 +103,58 @@
 
 .platforms {
 	grid-area: platforms;
+}
+
+.email {
+	grid-area: email;
+	position: relative;
+	display: flex;
+	align-items: center;
+	align-self: start;
 	justify-self: end;
+	gap: 10px;
+	/* In one line with the platforms, which grow with the text of "more". */
+	height: max(32px, 2.75rem - 12px);
+	font-size: 1.125rem;
+	line-height: 1.3;
+	/* Thin and small, like "more". */
+	filter: drop-shadow(0 0 2px var(--dark)) drop-shadow(0 0 6px var(--dark));
+}
+
+/* The link is larger than the icon, for fingers. */
+.email::before {
+	content: "";
+	position: absolute;
+	inset: -6px -10px;
+}
+
+.email svg {
+	flex: none;
+}
+
+@media (width < 45rem) {
+	.content {
+		column-gap: 14px;
+	}
+
+	.email {
+		padding-right: 14px;
+		border-right: 1px solid white;
+	}
+
+	.address {
+		position: absolute;
+		width: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+@media (hover: hover) {
+	.email:hover {
+		text-decoration-thickness: 2px;
+	}
 }
 
 .header :is(a, button):focus-visible {
@@ -125,7 +176,7 @@
 
 @media (width >= 37.5rem) {
 	.content {
-		grid-template-rows: auto 1fr auto;
+		grid-template: "email platforms" auto "title title" 1fr "nav nav" auto / 1fr auto;
 		min-height: var(--header-height);
 		padding-block: 20px 18px;
 		background: linear-gradient(to right, rgb(22 0 33 / 14%) 36rem, transparent 50rem);
@@ -136,6 +187,10 @@
 		width: 21.5rem;
 		height: 3.3rem;
 		margin-block: 0;
+	}
+
+	.platforms {
+		justify-self: end;
 	}
 
 	.nav {
@@ -149,9 +204,26 @@
 	}
 }
 
+/* The address fits next to the menu. */
+@media (width >= 45rem) {
+	.content {
+		grid-template-areas: "platforms platforms" "title title" "nav email";
+	}
+
+	.email {
+		align-self: center;
+	}
+}
+
+@media (45rem <= width < 52rem) {
+	.nav {
+		column-gap: 40px;
+	}
+}
+
 @media (width >= 68.75rem) {
 	.content {
-		grid-template: "title platforms" 1fr "nav nav" auto / 1fr auto;
+		grid-template: "title platforms" 1fr "nav email" auto / 1fr auto;
 		padding-top: 42px;
 	}
 

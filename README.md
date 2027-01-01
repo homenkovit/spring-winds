@@ -108,6 +108,8 @@ appleMusic: https://music.apple.com/album/...
 
 A Markdown file in `src/content/news` with a `date`. The text goes below the second `---` and may not be empty. The home page shows news and releases together, newest first. Links to other sites open in a new tab by themselves.
 
+The home page is also the RSS feed, `/rss.xml`. There the address of the news is made from the name of its file, and the address of a single from the name of its folder, so renaming one shows it to subscribers as new.
+
 A `link` shows a card under the text, with a title, the name of the site and a picture. For a repost of a show or a playlist write the news first, then let a command fill the card from the page:
 
 ```sh
@@ -130,7 +132,7 @@ A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`,
 
 ### About the band
 
-`src/data/band.ts` holds the name, the description, the city, the year and the band's pages on other sites, for search engines. The picture that messengers show with a link is the cover of a release or the first photo of an album; for other pages it is `src/data/default-preview.jpg`. The icons of the site are in `public`: `icon.png`, `icon-32.png` for browser tabs and the square `apple-touch-icon.png` for the home screens of iPhones, and the square `icon-512.png` for other home screens, which cut it to their own shape. The logo in the header is `src/components/Header/logo.png`.
+`src/data/band.ts` holds the name, the description, the city, the year, the email address in the header and the band's pages on other sites, for search engines. The picture that messengers show with a link is the cover of a release or the first photo of an album; for other pages it is `src/data/default-preview.jpg`. The icons of the site are in `public`: `icon.png`, `icon-32.png` for browser tabs and the square `apple-touch-icon.png` for the home screens of iPhones, and the square `icon-512.png` for other home screens, which cut it to their own shape. The logo in the header is `src/components/Header/logo.png`.
 
 A new kind of page has to be added to `src/pages/sitemap.xml.ts`. The browser tests find a page that is missing there.
 

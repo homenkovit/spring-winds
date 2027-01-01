@@ -1,0 +1,60 @@
+/* biome-ignore-all lint/correctness/noUnknownTypeSelector: these are the elements of RSS. */
+/* For visitors who open the RSS feed in a browser. It has no HTML, so the hint is here. */
+@namespace atom "http://www.w3.org/2005/Atom";
+
+rss {
+	display: block;
+	box-sizing: border-box;
+	min-height: 100vh;
+	padding: 3em 1.2em;
+	font:
+		1.25rem / 1.5 system-ui,
+		sans-serif;
+	color: #f8f5ff;
+	background: #160021;
+}
+
+/* A feed cannot name its viewport, so phones lay it out 980px wide and make it small. */
+@media (width >= 900px) and (max-device-width: 600px) {
+	rss {
+		font-size: 3rem;
+	}
+}
+
+channel {
+	display: block;
+	max-width: 36rem;
+	margin-inline: auto;
+	text-wrap: pretty;
+}
+
+channel > * {
+	display: none;
+}
+
+channel > title {
+	display: block;
+	margin-bottom: 0.5rem;
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+channel > description {
+	display: block;
+}
+
+channel > atom|link {
+	display: block;
+	margin-block: 2rem;
+	overflow-wrap: anywhere;
+	color: #cbb2ff;
+}
+
+channel > atom|link::before {
+	content: attr(href);
+}
+
+channel::after {
+	content: "This is an RSS feed. To follow the band, copy the address of this page into an RSS app.";
+}

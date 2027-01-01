@@ -8,6 +8,7 @@ const band = {
 	description: "A band.",
 	birthplace: "Galway",
 	foundedIn: "2010",
+	email: "band@example.com",
 	profiles: ["https://example.org/band"],
 };
 

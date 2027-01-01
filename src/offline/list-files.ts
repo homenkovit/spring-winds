@@ -50,8 +50,9 @@ export function offlineFiles(built: string[], read: (path: string) => Buffer): F
 			/^\/lyrics\//.test(path) ||
 			// Scripts and styles also load each other, and fonts.
 			/^\/_astro\/.*\.(js|css|woff2)$/.test(path) ||
-			// Songs and downloads are not here: releases are saved one by one.
-			(!/\.(html|mp3|mp4|flac|wav|zip)$/.test(path) && html.includes(path)),
+			// Songs and downloads are not here: releases are saved one by one. Nor is the RSS feed, which
+			// every page links to: an old one is of no use.
+			(!/\.(html|xml|mp3|mp4|flac|wav|zip)$/.test(path) && html.includes(path)),
 	);
 	const all = [...pages, ...files].sort();
 	const hash = createHash("sha256");

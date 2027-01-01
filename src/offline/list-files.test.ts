@@ -4,7 +4,7 @@ import { offlineFiles } from "./list-files.ts";
 
 const site = (changes: Record<string, string> = {}) => {
 	const contents: Record<string, string> = {
-		"/index.html": '<img src="/_astro/cover.jpg"><a href="/audio/song.mp3">',
+		"/index.html": '<img src="/_astro/cover.jpg"><a href="/audio/song.mp3"><a href="/rss.xml">',
 		"/releases/sway/index.html": "",
 		"/photo/index.html": "",
 		"/photo/pier/index.html": '<img src="/_astro/photo.webp">',
@@ -15,6 +15,8 @@ const site = (changes: Record<string, string> = {}) => {
 		"/lyrics/sway/01.txt": "words",
 		"/audio/song.mp3": "song",
 		"/robots.txt": "",
+		"/rss.xml": "",
+		"/rss.css": "",
 		...changes,
 	};
 	return offlineFiles(Object.keys(contents), (path) => Buffer.from(contents[path]));

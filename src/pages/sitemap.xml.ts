@@ -8,6 +8,7 @@ const paths = [
 	...catalog.map(({ url }) => url),
 	"/photo/",
 	...albums.map(({ id }) => `/photo/${id}/`),
+	"/rss/",
 ];
 
 export const GET: APIRoute = ({ site }) =>

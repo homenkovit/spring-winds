@@ -4,6 +4,11 @@
 	gap: var(--space);
 }
 
+/* Links in the RSS feed lead to these. */
+.home > [id] {
+	scroll-margin-top: 1.5rem;
+}
+
 .release {
 	display: grid;
 	width: min(100%, 373px);

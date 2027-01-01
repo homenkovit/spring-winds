@@ -50,3 +50,45 @@ test("a wrong address answers with a page of the site that search engines skip",
 	await page.getByRole("main").getByRole("link", { name: "Lone Star" }).click();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lone Star");
 });
+
+test("the RSS feed has what the home page shows, with full addresses that lead to it", async ({
+	page,
+	request,
+}) => {
+	await page.goto("/");
+	const address = await page
+		.locator('link[rel="alternate"][type="application/rss+xml"]')
+		.getAttribute("href");
+	expect(address).toBe("/rss.xml");
+	const text = await (await request.get("/rss.xml")).text();
+	const items = await page.evaluate((xml) => {
+		const feed = new DOMParser().parseFromString(xml, "text/xml");
+		return [...feed.querySelectorAll("item")].map((item) => {
+			const read = (name: string) => item.querySelector(name)?.textContent;
+			return [read("title"), read("link"), read("pubDate"), read("description")];
+		});
+	}, text);
+
+	expect(items.map((item) => item.slice(0, 3))).toEqual([
+		[undefined, `${SITE}/#news-newest`, "Sat, 01 May 2021 00:00:00 GMT"],
+		["Lone Star (Single)", `${SITE}/releases/lone-star/`, "Sat, 01 May 2021 00:00:00 GMT"],
+		["Night Show #12", `${SITE}/#news-older`, "Mon, 01 Feb 2021 00:00:00 GMT"],
+		["Harbor (EP)", `${SITE}/releases/harbor/`, "Fri, 01 May 2020 00:00:00 GMT"],
+		["Old Pier (Single)", `${SITE}/#single-old-pier`, "Sun, 01 Mar 2020 00:00:00 GMT"],
+	]);
+	const style = text.match(/<\?xml-stylesheet type="text\/css" href="(.*?)"\?>/)?.[1];
+	expect((await request.get(style ?? "")).headers()["content-type"]).toContain("text/css");
+
+	expect(items[0][3]).toContain(`<a href="${SITE}/releases/lone-star/">here</a>`);
+	expect(items[4][3]).toContain("<p>Our first song.</p>");
+
+	for (const [, link, , description] of items) {
+		const { pathname, hash } = new URL(link ?? "");
+		expect((await request.get(pathname)).ok()).toBe(true);
+		if (hash) await expect(page.locator(`[id="${hash.slice(1)}"]`)).toBeVisible();
+		for (const [, source] of description?.matchAll(/src="(.*?)"/g) ?? []) {
+			expect(source).toContain(`${SITE}/`);
+			expect((await request.get(new URL(source).pathname)).ok()).toBe(true);
+		}
+	}
+});
