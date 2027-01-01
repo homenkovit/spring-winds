@@ -43,6 +43,20 @@ export function stepBack(queue: Queue): Queue | null {
 	return queue.index > 0 ? { ...queue, index: queue.index - 1 } : null;
 }
 
+/** Steps over what cannot play now. */
+export function stepUntil(
+	queue: Queue,
+	step: (queue: Queue) => Queue | null,
+	canPlay: (id: string) => boolean,
+): Queue | null {
+	let next = step(queue);
+	for (let left = queue.order.length; next && left > 0; left--) {
+		if (canPlay(next.order[next.index])) return next;
+		next = step(next);
+	}
+	return null;
+}
+
 export function keepTracks(queue: Queue, exists: (id: string) => boolean): Queue | null {
 	const current = queue.order[queue.index];
 	if (current === undefined || !exists(current)) return null;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { type CatalogRelease, setCatalog } from "./catalog.ts";
+import { $offlineCopies, $online } from "./offline.ts";
 import { $nextQueue, $queue, $repeat, $shuffle, $track, releaseQueue } from "./store.ts";
 
 const release = (slug: string, songs = 1): CatalogRelease => ({
@@ -36,6 +37,8 @@ beforeEach(() => {
 	$queue.set(null);
 	$repeat.set("off");
 	$shuffle.set(false);
+	$online.set(true);
+	$offlineCopies.set(null);
 });
 
 test("the next song comes from the release, then from the older one", () => {
@@ -67,4 +70,14 @@ test("a song that is gone from the catalogue stays known while it is in the queu
 	setCatalog([newer]);
 	assert.equal($track.get()?.id, "older/1");
 	assert.equal(nextId(), undefined);
+});
+
+test("without a network releases that are not saved are stepped over", () => {
+	const oldest = release("oldest");
+	setCatalog([newer, older, oldest]);
+	$offlineCopies.set({ newer: { state: "saved" }, oldest: { state: "saved" } });
+	play(newer, "newer/2");
+	assert.equal(nextId(), "older/1");
+	$online.set(false);
+	assert.equal(nextId(), "oldest/1");
 });

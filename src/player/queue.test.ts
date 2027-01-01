@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advance, createQueue, keepTracks, setShuffled, stepBack } from "./queue.ts";
+import { advance, createQueue, keepTracks, setShuffled, stepBack, stepUntil } from "./queue.ts";
 
 const ids = ["a", "b", "c", "d"];
 
@@ -46,6 +46,20 @@ test("tracks that are gone leave the queue, and the current one stays current", 
 	});
 	assert.equal(
 		keepTracks(queue, (id) => id !== "c"),
+		null,
+	);
+});
+
+test("songs that cannot play are stepped over, and it ends when none can", () => {
+	const queue = createQueue(ids, { startId: "b" });
+	const wrap = (from: typeof queue) => advance(from, true);
+	assert.equal(stepUntil(queue, wrap, (id) => id === "d")?.index, 3);
+	assert.equal(
+		stepUntil(queue, stepBack, (id) => id === "d"),
+		null,
+	);
+	assert.equal(
+		stepUntil(queue, wrap, () => false),
 		null,
 	);
 });

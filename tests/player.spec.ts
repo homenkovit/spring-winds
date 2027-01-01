@@ -190,17 +190,19 @@ test("lyrics follow the song", async ({ page }) => {
 
 test("lyrics open under any song in the releases window, also after a failure", async ({
 	page,
+	context,
 }) => {
 	// The page behind has the same songs and must keep its own texts closed.
 	await page.goto("/releases/");
 	await player(page).getByRole("button", { name: "Open releases" }).click();
 	const releases = page.getByRole("dialog", { name: "Releases" });
 	const button = releases.getByRole("button", { name: "Lyrics of Old Pier" });
-	await page.route("**/lyrics/**", (route) => route.abort());
+	// Without a network the saved copy would answer.
+	await context.route("**/lyrics/**", (route) => route.fulfill({ status: 500 }));
 	await button.click();
 	await expect(releases.getByText("The lyrics could not be loaded.")).toBeVisible();
 	await button.click();
-	await page.unroute("**/lyrics/**");
+	await context.unroute("**/lyrics/**");
 	await button.click();
 	const text = releases.getByText("The boards remember");
 	await expect(text).toBeVisible();

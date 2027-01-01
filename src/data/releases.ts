@@ -1,24 +1,21 @@
 import { publicDir } from "astro:config/server";
 import { getCollection } from "astro:content";
-import { existsSync, readdirSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CatalogRelease } from "../player/catalog";
 import type { Downloads } from "../player/format";
 import { assembleReleases, checkContentFiles, type TrackAudio } from "./assemble";
 import { band } from "./band";
 import { contentDir } from "./content-dir";
+import { listFolder } from "./list-folder";
+import { pageCover } from "./page-cover";
 import { RECORDINGS } from "./recordings";
 
 const AUDIO_STORAGE = "https://audio.springwinds.band";
 
-const listFiles = (folder: string) =>
-	readdirSync(folder, { recursive: true, withFileTypes: true })
-		.filter((entry) => !entry.isDirectory())
-		.map((entry) => relative(folder, join(entry.parentPath, entry.name)).replaceAll(sep, "/"));
-
 // Here because every page is built from this module, so the check cannot be missed.
-checkContentFiles(listFiles(contentDir));
+checkContentFiles(listFolder(contentDir));
 
 export const releases = assembleReleases(
 	await getCollection("releases"),
@@ -30,7 +27,7 @@ export const releases = assembleReleases(
 // and the hosting does not.
 const audioFolder = fileURLToPath(new URL("audio", publicDir));
 const audioFiles = new Set(
-	existsSync(audioFolder) ? listFiles(audioFolder).map((path) => `/audio/${path}`) : [],
+	existsSync(audioFolder) ? listFolder(audioFolder).map((path) => `/audio/${path}`) : [],
 );
 
 for (const { slug, notUploaded } of releases) {
@@ -75,7 +72,9 @@ export const platformLinks = ({ spotify, appleMusic }: { spotify?: string; apple
 		{ label: "Add to Spotify", href: spotify },
 	].flatMap(({ label, href }) => (href ? [{ label, href }] : []));
 
-export const catalogRelease = (release: (typeof releases)[number]): CatalogRelease => ({
+export const catalogRelease = async (
+	release: (typeof releases)[number],
+): Promise<CatalogRelease> => ({
 	slug: release.slug,
 	title: release.title,
 	artist: band.name,
@@ -83,7 +82,7 @@ export const catalogRelease = (release: (typeof releases)[number]): CatalogRelea
 	year: release.date.slice(0, 4),
 	url: `/releases/${release.slug}/`,
 	links: platformLinks(release),
-	cover: { src: release.cover.src, size: release.cover.width },
+	cover: await pageCover(release.cover),
 	archives: release.archives && downloads(release.archives),
 	tracks: release.tracks.map(({ id, title, audio, language, lyrics }) => ({
 		id,
@@ -96,4 +95,4 @@ export const catalogRelease = (release: (typeof releases)[number]): CatalogRelea
 	})),
 });
 
-export const catalog = releases.map(catalogRelease);
+export const catalog = await Promise.all(releases.map(catalogRelease));

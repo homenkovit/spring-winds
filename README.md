@@ -130,7 +130,7 @@ A folder in `src/content/photos` with the pictures and an `album.yaml`: `title`,
 
 ### About the band
 
-`src/data/band.ts` holds the name, the description, the city, the year and the band's pages on other sites, for search engines. The picture that messengers show with a link is the cover of a release or the first photo of an album; for other pages it is `src/data/default-preview.jpg`. The icons of the site are in `public`: `icon.png`, `icon-32.png` for browser tabs and the square `apple-touch-icon.png` for the home screens of iPhones. The logo in the header is `src/components/Header/logo.png`.
+`src/data/band.ts` holds the name, the description, the city, the year and the band's pages on other sites, for search engines. The picture that messengers show with a link is the cover of a release or the first photo of an album; for other pages it is `src/data/default-preview.jpg`. The icons of the site are in `public`: `icon.png`, `icon-32.png` for browser tabs and the square `apple-touch-icon.png` for the home screens of iPhones, and the square `icon-512.png` for other home screens, which cut it to their own shape. The logo in the header is `src/components/Header/logo.png`.
 
 A new kind of page has to be added to `src/pages/sitemap.xml.ts`. The browser tests find a page that is missing there.
 
@@ -152,9 +152,10 @@ Every push to `main` publishes the site to springwinds.band, but only after all 
 - `src/player/store.ts`: state (Nano Stores). The interface only reads it.
 - `src/player/queue.ts`: queue rules as pure functions.
 - `src/player/saved.ts`: the track, position and queue in `localStorage`, so that a reload goes on from there.
+- `src/player/offline.ts`: which releases are saved on the device and whether there is a network. `src/offline` does the saving.
 - `src/player/catalog.ts`: what the player knows about the music. `src/components/Player.astro` puts it into every page as JSON, built from the content files by `src/data/releases.ts`, and hands it over with `setReleases`.
 - `src/player/README.md`: what the player expects from the site around it, CSS variables included.
-- `src/player/elements/`: the blocks. Each has its markup as a function from data (`markup.ts`), its styles and its custom element. They work inside the player and on pages, and all control the same player: `<play-button>`, `<shuffle-button>`, `<download-button>`, `<lyrics-button>`, `<release-item>`, `<release-list>` with `<release-view-switch>` for the list and tiles, and the bar itself, `<site-player>`.
+- `src/player/elements/`: the blocks. Each has its markup as a function from data (`markup.ts`), its styles and its custom element. They work inside the player and on pages, and all control the same player: `<play-button>`, `<shuffle-button>`, `<download-button>`, `<offline-button>`, `<lyrics-button>`, `<release-item>`, `<release-list>` with `<release-view-switch>` for the list and tiles, and the bar itself, `<site-player>`.
 - `src/components/PhotoAlbum`: the photo viewer. It follows the address, and borrows two things from the player, listed in [its README](src/player/README.md#what-the-site-uses).
 - `src/components/Player.astro`, `ReleaseList.astro` and `ReleaseItem.astro`: thin wrappers that put a block into a page as ready HTML at build time. The player's windows draw their releases in the browser with the same functions.
 - `src/player/elements/Player/view.ts`: what the visitor sees: the page, the song's own screen, the releases or the lyrics. One store holds it. The page behind it is `inert`, while the bar goes on working.

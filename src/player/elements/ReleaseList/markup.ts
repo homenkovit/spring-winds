@@ -9,7 +9,7 @@ import type { ReleasesView } from "./view";
 
 export const releaseList = (releases: CatalogRelease[], lyrics: Lyrics) => html`
 	<release-list class="${styles.list}" data-view="list">
-		${releases.map((release, index) => releaseItem(release, { eager: index === 0, lyrics }))}
+		${releases.map((release, index) => releaseItem(release, { eager: index === 0, lyrics, offline: true }))}
 	</release-list>
 `;
 

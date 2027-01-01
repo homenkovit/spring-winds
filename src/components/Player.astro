@@ -19,6 +19,7 @@ import { playerClass, playerContents } from "../player/elements/Player/markup";
 <script>
 	import "../player/elements/Player/player-windows";
 	import "../player/elements/Player/site-player";
+	import { startOffline } from "../offline/start";
 	import { setReleases } from "../player/player";
 
 	const readCatalog = () =>
@@ -27,4 +28,6 @@ import { playerClass, playerContents } from "../player/elements/Player/markup";
 	readCatalog();
 	// A page may know a release that was published after the first one was opened.
 	document.addEventListener("astro:after-swap", readCatalog);
+
+	startOffline();
 </script>

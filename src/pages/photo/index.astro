@@ -8,25 +8,34 @@ import styles from "./_photo.module.css";
 
 <BaseLayout title="Photo" description="Photos of Spring Winds.">
 	<div class={styles.heading}><h1>Photo</h1></div>
-	<ul class={styles.albums}>
-		{albums.map(({ id, data }, index) => (
-			<li>
-				<a class={styles.album} href={`/photo/${id}/`}>
-					<Image
-						class={styles.cover}
-						src={data.photos[0].image}
-						alt=""
-						widths={[400, 640, 800, 1200]}
-						sizes="(width < 37.5rem) 150vw, (width < 68.75rem) 75vw, 560px"
-						loading={index < 3 ? "eager" : "lazy"}
-					/>
-					<span class={styles.title}>{data.title}</span>
-					<span>{data.place}</span>
-					<time class={styles.date} datetime={data.date}>
-						{formatDate(data.date)}
-					</time>
-				</a>
-			</li>
-		))}
-	</ul>
+	<album-list>
+		<p class={styles.offlineNote} data-offline-note role="status" hidden>
+			You are offline. Albums open when the connection is back.
+		</p>
+		<ul class={styles.albums}>
+			{albums.map(({ id, data }, index) => (
+				<li>
+					<a class={styles.album} href={`/photo/${id}/`} data-href={`/photo/${id}/`}>
+						<Image
+							class={styles.cover}
+							src={data.photos[0].image}
+							alt=""
+							widths={[400, 640, 800, 1200]}
+							sizes="(width < 37.5rem) 150vw, (width < 68.75rem) 75vw, 560px"
+							loading={index < 3 ? "eager" : "lazy"}
+						/>
+						<span class={styles.title}>{data.title}</span>
+						<span>{data.place}</span>
+						<time class={styles.date} datetime={data.date}>
+							{formatDate(data.date)}
+						</time>
+					</a>
+				</li>
+			))}
+		</ul>
+	</album-list>
 </BaseLayout>
+
+<script>
+	import "./_album-list";
+</script>

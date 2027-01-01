@@ -1,12 +1,7 @@
-import {
-	$releases,
-	type CatalogRelease,
-	findRelease,
-	findTrack,
-	setCatalog,
-	type Track,
-} from "./catalog.ts";
-import { createQueue, keepTracks, type Queue, setShuffled, stepBack } from "./queue.ts";
+import { $releases, type CatalogRelease, findRelease, findTrack, setCatalog } from "./catalog.ts";
+import { savesData } from "./data-saver.ts";
+import { $availableReleases, $unavailable, sourceOf } from "./offline.ts";
+import { createQueue, keepTracks, type Queue, setShuffled, stepBack, stepUntil } from "./queue.ts";
 import { readSaved, save } from "./saved.ts";
 import {
 	$active,
@@ -18,6 +13,7 @@ import {
 	$time,
 	$track,
 	$volume,
+	isTrackAvailable,
 	type Repeat,
 	releaseQueue,
 } from "./store.ts";
@@ -31,13 +27,8 @@ if (document.readyState === "complete") loadAhead();
 else window.addEventListener("load", loadAhead, { once: true });
 
 function loadAhead() {
-	// Only Chromium tells about it, and TypeScript does not know it.
-	const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-	if (!connection?.saveData) audio.preload = "auto";
+	if (!savesData()) audio.preload = "auto";
 }
-
-const source = ({ sources }: Track) =>
-	(sources.find(({ type }) => audio.canPlayType(type) !== "") ?? sources[sources.length - 1]).src;
 
 const RESTART_THRESHOLD = 3;
 let hasNewerStateToSave = false;
@@ -67,7 +58,7 @@ export function shuffleAll() {
 	$shuffle.set(true);
 	start(
 		createQueue(
-			$releases.get().flatMap((release) => release.tracks.map((track) => track.id)),
+			$availableReleases.get().flatMap((release) => release.tracks.map((track) => track.id)),
 			{ shuffled: true },
 		),
 	);
@@ -96,7 +87,8 @@ export function previous() {
 	const queue = $queue.get();
 	if (!queue) return;
 
-	const before = audio.currentTime > RESTART_THRESHOLD ? null : stepBack(queue);
+	const before =
+		audio.currentTime > RESTART_THRESHOLD ? null : stepUntil(queue, stepBack, isTrackAvailable);
 	if (before) start(before);
 	else seek(0);
 }
@@ -135,7 +127,7 @@ function load(queue: Queue, position: number): boolean {
 	const track = $track.get();
 	if (!track) return false;
 
-	audio.src = source(track);
+	audio.src = sourceOf(track);
 	// Also when it is 0: a restored position that was never played would pass on to this track.
 	audio.currentTime = position;
 	$time.set({ current: position, duration: track.duration });
@@ -149,9 +141,9 @@ function resume() {
 	// ends. The saved position is such a jump.
 	const stuck = audio.seeking && audio.readyState === HTMLMediaElement.HAVE_METADATA;
 	// A failed element never asks for its file again by itself either.
-	if (track && (audio.error || stuck)) {
+	if (track && (audio.error || stuck || audio.src !== sourceOf(track))) {
 		const position = audio.currentTime;
-		audio.src = source(track);
+		audio.src = sourceOf(track);
 		audio.currentTime = position;
 	}
 	play();
@@ -191,7 +183,11 @@ audio.addEventListener("pause", () => {
 });
 audio.addEventListener("error", () => {
 	// When loading ahead fails, nobody has asked for music yet. Play tries again.
-	if ($active.get()) $status.set("error");
+	if (!$active.get()) return;
+	const track = $track.get();
+	// The network was lost in the middle of a song, and the release has been saved meanwhile.
+	if (track && audio.src !== sourceOf(track)) resume();
+	else $status.set("error");
 });
 audio.addEventListener("ended", () => {
 	if ($repeat.get() === "one") {
@@ -217,12 +213,17 @@ function restore() {
 }
 
 function loadLatestRelease(): boolean {
-	const latest = $releases.get().at(0);
+	const latest = $availableReleases.get().at(0) ?? $releases.get().at(0);
 	if (!latest) return false;
 	nothingChosen = true;
 	const startId = latest.tracks[0].id;
 	return load(releaseQueue(latest, { startId, shuffled: $shuffle.get() }), 0);
 }
+
+// Opened without a network, the player offers what is saved.
+$unavailable.listen((unavailable) => {
+	if (nothingChosen && unavailable.has($track.get()?.release.slug ?? "")) loadLatestRelease();
+});
 
 function remember() {
 	const queue = $queue.get();
@@ -256,7 +257,7 @@ function updateMetadata() {
 		title: track.title,
 		artist: track.release.artist,
 		album: track.release.title,
-		artwork: [{ src: cover.src, sizes: `${cover.size}x${cover.size}`, type: "image/jpeg" }],
+		artwork: [{ src: cover.src, sizes: `${cover.size}x${cover.size}` }],
 	});
 }
 

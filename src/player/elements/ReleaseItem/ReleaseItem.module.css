@@ -144,6 +144,11 @@
 	background: none;
 }
 
+.item :is(.trackButton, .play button, .icon):disabled,
+[data-unavailable] .cover img {
+	opacity: 0.4;
+}
+
 .actions {
 	display: flex;
 	gap: 8px;
@@ -396,8 +401,11 @@
 }
 
 [data-view="tiles"] .actions {
-	display: flex;
 	justify-content: end;
+}
+
+[data-view="tiles"] .onlyTile {
+	display: block;
 }
 
 [data-view="tiles"] .item {

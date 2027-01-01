@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { source } = Astro.props;
-const release = catalogRelease(source);
+const release = await catalogRelease(source);
 const image = await previewImage(source.cover, `Cover of ${release.title}`);
 ---
 
@@ -33,5 +33,7 @@ const image = await previewImage(source.cover, `Cover of ${release.title}`);
 	})}
 >
 	<BackLink href="/releases/">Back to releases</BackLink>
-	<div class={styles.releases}><ReleaseItem {release} {lyrics} view="alone" ownPage eager /></div>
+	<div class={styles.releases}>
+		<ReleaseItem {release} {lyrics} view="alone" ownPage eager offline />
+	</div>
 </BaseLayout>

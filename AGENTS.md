@@ -24,7 +24,8 @@ The band's own website: listen to all the music and download it for free, withou
 - `audio.json` in a release's folder is written by `pnpm music`, never by hand. Why the files are as they are: [ADR 6](docs/adr/0006-audio-files.md).
 - Mark invented content with the word PLACEHOLDER, except in `tests/site`, where everything is invented.
 - `src/player` is a part of its own, which may become a library: it must not import from the rest of the site or from Astro, and must not hold the band's name or the site's addresses. They come with the data. Why: [ADR 5](docs/adr/0005-player-apart-from-the-site.md).
-- The files right in `src/player` are logic without interface. Elements read the stores and call the commands in `player.ts`; only that module writes to the stores. They import each other with the `.ts` extension, so that Node can run their unit tests.
+- The files right in `src/player` are logic without interface. Elements read the stores and call the commands in `player.ts`; only that module writes to the stores, and `offline.ts` to those about saved releases. They import each other with the `.ts` extension, so that Node can run their unit tests.
+- `src/offline` keeps releases and pages on the device. Its service worker runs apart from the pages and shares no code with them, so the names that are in both have to match. Saving pages needs a built site, not `pnpm dev`. Why: [ADR 7](docs/adr/0007-offline-copies.md).
 - `src/player/elements` holds the blocks, for the player and for pages. A block's markup is a function from data in its `markup.ts`, which also runs at build time, so it must not touch the DOM. An `undefined` in it is an error, because it is mostly a CSS class with a typo: write `false` for what is absent. Its custom element is in a file of its own.
 - Navigation connects and disconnects custom elements many times. Extend `ConnectedElement` and subscribe through its `on` and `watch`, which clean up after themselves.
 - TypeScript stays on 6 until `@astrojs/check` supports 7.
@@ -33,5 +34,5 @@ The band's own website: listen to all the music and download it for free, withou
 
 - Every change: `pnpm lint`, `pnpm check:types`, `pnpm test:unit`.
 - Changes to the player, navigation, layout or scripts: also `pnpm test:e2e`. The continuity tests are the core requirement written as code: when one fails, fix the cause.
-- The browser tests build the site from the made-up releases in `tests/site` and never see `src/content`. Write tests against those releases. After a change in `src/content` run `pnpm build`, which checks the real content.
+- The browser tests build the site from the made-up releases in `tests/site` and never see `src/content`. Write tests against those releases. Requests that pass the service worker are seen by `context.route`, not by `page.route`. After a change in `src/content` run `pnpm build`, which checks the real content.
 - Safari and an iPhone with a locked screen are outside the tests. Ask the owner to try them after changes to playback.

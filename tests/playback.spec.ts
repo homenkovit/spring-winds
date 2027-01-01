@@ -1,45 +1,19 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { catchAudio, jumpTo, playhead, src, waitForSound } from "./probe";
 
 declare global {
 	interface Window {
-		probe: { audio: HTMLAudioElement; events: string[] };
 		lockScreen: Partial<Record<MediaSessionAction, MediaSessionActionHandler | null>>;
 	}
 }
 
-// The player keeps its audio element out of the page, so catch it when it is created.
-test.beforeEach(async ({ page }) => {
-	await page.addInitScript(() => {
-		window.Audio = new Proxy(window.Audio, {
-			construct(Native, args) {
-				const audio = new Native(...args);
-				const events: string[] = [];
-				for (const type of ["pause", "emptied", "waiting", "seeking"]) {
-					audio.addEventListener(type, () => events.push(type));
-				}
-				window.probe = { audio, events };
-				return audio;
-			},
-		});
-	});
-});
+test.beforeEach(({ page }) => catchAudio(page));
 
-const playhead = (page: Page) => page.evaluate(() => window.probe.audio.currentTime);
 const paused = (page: Page) => page.evaluate(() => window.probe.audio.paused);
-const src = (page: Page) => page.evaluate(() => new URL(window.probe.audio.src).pathname);
-
-const jumpTo = (page: Page, seconds: number) =>
-	page.evaluate((seconds) => {
-		window.probe.audio.currentTime = seconds;
-	}, seconds);
 const jumpToEnd = (page: Page) =>
 	page.evaluate(() => {
 		window.probe.audio.currentTime = window.probe.audio.duration - 0.3;
 	});
-
-async function waitForSound(page: Page) {
-	await expect.poll(() => playhead(page)).toBeGreaterThan(0.3);
-}
 
 test("music goes on through links and the back button", async ({ page }) => {
 	await page.goto("/");
@@ -338,13 +312,13 @@ test("buttons that arrive with a later page share the one player", async ({ page
 	expect(created).toHaveLength(1);
 });
 
-test("a release published while the tab is open plays", async ({ page }) => {
+test("a release published while the tab is open plays", async ({ page, context }) => {
 	await page.goto("/");
 	await page.getByRole("main").getByRole("button", { name: "Play Lone Star" }).click();
 	await waitForSound(page);
 
 	// From now on the site has Harbor under another address, as if it had just been published.
-	await page.route("**/releases/", async (route) => {
+	await context.route("**/releases/", async (route) => {
 		const response = await route.fetch();
 		const body = (await response.text())
 			.replaceAll('"harbor', '"brand-new')

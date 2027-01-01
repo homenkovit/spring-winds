@@ -3,6 +3,7 @@ import { formatTime, summarizeTracks } from "../../format";
 import { downloadButton } from "../DownloadButton/markup";
 import { html } from "../html";
 import { lyricsButton, songLyrics } from "../LyricsButton/markup";
+import { offlineButton } from "../OfflineButton/markup";
 import { playButton } from "../PlayButton/markup";
 import { playIcon } from "../PlayIcon/markup";
 import { shuffleButton } from "../ShuffleButton/markup";
@@ -19,6 +20,8 @@ export interface ReleaseItemOptions {
 	/** Its title is the heading of the page, and a single shows its lyrics at once. */
 	ownPage?: boolean;
 	lyrics?: Lyrics;
+	/** With the button that saves it for listening without a network. */
+	offline?: boolean;
 	/** The id of a track: the cover plays it, and then what follows it in the release. */
 	song?: string;
 }
@@ -49,7 +52,7 @@ export const releaseItem = (release: CatalogRelease, options: ReleaseItemOptions
 					<p class="${styles.kind}">${release.kind} <span class="${styles.year}">${release.year}</span></p>
 					<p class="${styles.summary}">${summarizeTracks(release.tracks)}</p>
 					${release.links.length > 0 && links(release)}
-					${actions(release)}
+					${actions(release, options)}
 				</div>
 			</div>
 			${
@@ -77,11 +80,16 @@ const links = (release: CatalogRelease) => html`
 `;
 
 /** A single has only its song, which the list already has in a row. */
-const actions = (release: CatalogRelease) => {
+const actions = (release: CatalogRelease, { offline }: ReleaseItemOptions) => {
 	const { slug, title, artist, archives, tracks } = release;
+	const save =
+		offline === true && offlineButton({ releaseSlug: slug, name: title, class: styles.icon });
 	if (tracks.length === 1) {
 		return html`
-			<div class="${styles.actions} ${styles.onlyTile}">${trackDownload(release, tracks[0])}</div>
+			<div class="${styles.actions}">
+				<div class="${styles.onlyTile}">${trackDownload(release, tracks[0])}</div>
+				${save}
+			</div>
 		`;
 	}
 	return html`
@@ -94,6 +102,7 @@ const actions = (release: CatalogRelease) => {
 					class: styles.icon,
 				})
 			}
+			${save}
 		</div>
 	`;
 };

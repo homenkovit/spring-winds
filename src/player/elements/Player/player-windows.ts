@@ -106,7 +106,7 @@ class PlayerWindows extends ConnectedElement {
 			: "Open releases";
 		const lyrics = "on demand";
 		const contents = chosen
-			? releaseItem(chosen, { view: "alone", lyrics })
+			? releaseItem(chosen, { view: "alone", lyrics, offline: true })
 			: releaseList($releases.get(), lyrics);
 		this.find("[data-releases]").innerHTML = String(contents);
 	}

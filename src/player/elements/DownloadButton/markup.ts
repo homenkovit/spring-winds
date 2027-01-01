@@ -24,6 +24,7 @@ export function downloadButton({ files, class: className = "" }: DownloadButtonO
 				class="${className}"
 				type="button"
 				aria-label="${label}"
+				title="Download as MP3, FLAC or WAV"
 			>${icon("download")}</button>
 			<div class="${styles.menu}" popover>
 				${AUDIO_FORMATS.map(link)}

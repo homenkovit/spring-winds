@@ -12,6 +12,10 @@
 	font-size: 1.125rem;
 }
 
+.offlineNote {
+	margin: 0 0 1.5rem;
+}
+
 .albums {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -37,6 +41,10 @@
 	transition: filter 0.2s;
 }
 
+.album:not([href]) .cover {
+	opacity: 0.4;
+}
+
 .title {
 	margin-bottom: 0.25rem;
 	font-size: 1.5rem;
@@ -50,7 +58,7 @@
 }
 
 @media (hover: hover) {
-	.album:hover .cover {
+	.album[href]:hover .cover {
 		filter: brightness(0.7);
 	}
 

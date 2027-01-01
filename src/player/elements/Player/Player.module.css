@@ -39,7 +39,7 @@
 	display: grid;
 	grid-template: "now buttons" auto "progress progress" auto / minmax(0, 1fr) auto;
 	gap: 8px 12px;
-	padding: 12px var(--page-gutter) max(8px, env(safe-area-inset-bottom));
+	padding: 12px var(--page-gutter) var(--player-bottom);
 	font-size: 1rem;
 	line-height: 1.3;
 	color: white;

@@ -1,3 +1,4 @@
+import { $unavailable } from "../../offline";
 import { playRelease, togglePlay } from "../../player";
 import { $active, $queue, $track } from "../../store";
 import { ConnectedElement } from "../connected-element";
@@ -10,6 +11,7 @@ class PlayButton extends ConnectedElement {
 		});
 		this.watch($active, () => this.#render());
 		this.watch($queue, () => this.#render());
+		this.watch($unavailable, () => this.#render());
 	}
 
 	/** A release is current only when it is the queue: its tracks also play in "Shuffle all". */
@@ -24,10 +26,10 @@ class PlayButton extends ConnectedElement {
 		const active = current && $active.get();
 		this.toggleAttribute("data-current", current);
 		this.toggleAttribute("data-playing", active);
-		this.find("button").setAttribute(
-			"aria-label",
-			`${active ? "Pause" : "Play"} ${this.dataset.name}`,
-		);
+		const button = this.find<HTMLButtonElement>("button");
+		button.setAttribute("aria-label", `${active ? "Pause" : "Play"} ${this.dataset.name}`);
+		// What has loaded before the network was lost goes on, and can be paused.
+		button.disabled = !active && $unavailable.get().has(this.dataset.release ?? "");
 	}
 }
 

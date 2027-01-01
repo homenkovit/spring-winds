@@ -1,0 +1,94 @@
+.button:is([data-state="saving"], [data-state="saved"]) > button {
+	color: var(--current);
+}
+
+/* A ring that fills up, around a square that stops it. */
+.progress {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+}
+
+.progress::before,
+.progress::after {
+	content: "";
+	grid-area: 1 / 1;
+}
+
+.progress::before {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: conic-gradient(
+		currentColor calc(var(--progress) * 1turn),
+		color-mix(in srgb, currentColor 25%, transparent) 0
+	);
+	mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), black calc(100% - 2px));
+}
+
+.progress::after {
+	width: 6px;
+	height: 6px;
+	border-radius: 1px;
+	background: currentColor;
+}
+
+.button:not([data-state="none"]) .save,
+.button:not([data-state="failed"]) .failed,
+.button:not([data-state="saving"]) .progress,
+.button:not([data-state="saved"]) .saved {
+	display: none;
+}
+
+/* Browsers without anchor positioning show the note in the middle of the screen. */
+.note {
+	box-sizing: border-box;
+	width: max-content;
+	max-width: min(18rem, 100vw - 32px);
+	padding: 0.75rem 16px;
+	border: 1px solid var(--dark);
+	border-radius: 4px;
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	color: var(--dark);
+	background: white;
+}
+
+.text {
+	margin: 0;
+}
+
+.anyway {
+	min-height: 2.75rem;
+	margin-top: 0.75rem;
+	padding: 0.25rem 16px;
+	border-radius: 1.5rem;
+	font-weight: 500;
+	color: var(--light);
+	background: var(--dark);
+}
+
+@media (hover: hover) {
+	.anyway:hover {
+		background: var(--violet-dark);
+	}
+}
+
+@supports (anchor-scope: all) {
+	.button {
+		anchor-scope: --offline-button;
+	}
+
+	.button > button {
+		anchor-name: --offline-button;
+	}
+
+	.note {
+		position-anchor: --offline-button;
+		inset: auto;
+		margin: 0 16px calc(var(--menu-room, 0px) + 6px);
+		position-area: bottom;
+		position-try-fallbacks: flip-block;
+	}
+}

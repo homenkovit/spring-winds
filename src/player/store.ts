@@ -1,6 +1,7 @@
 import { atom, computed } from "nanostores";
 import { $releases, type CatalogRelease, findTrack, olderRelease } from "./catalog.ts";
-import { advance, createQueue, type Queue } from "./queue.ts";
+import { $unavailable } from "./offline.ts";
+import { advance, createQueue, type Queue, stepUntil } from "./queue.ts";
 
 export type Status = "idle" | "loading" | "playing" | "paused" | "error";
 export type Repeat = "off" | "all" | "one";
@@ -16,13 +17,17 @@ export const $repeat = atom<Repeat>("off");
 
 export const $track = computed($queue, (queue) => findTrack(queue?.order[queue.index]));
 
+export const isTrackAvailable = (id: string) =>
+	!$unavailable.get().has(findTrack(id)?.release.slug ?? "");
+
 export const $nextQueue = computed(
-	[$queue, $repeat, $shuffle, $releases],
-	(queue, repeat, shuffled) => {
+	[$queue, $repeat, $shuffle, $releases, $unavailable],
+	(queue, repeat, shuffled, _releases, unavailable) => {
 		if (!queue) return null;
-		const following = advance(queue, repeat !== "off");
+		const following = stepUntil(queue, (from) => advance(from, repeat !== "off"), isTrackAvailable);
 		if (following) return following;
-		const release = queue.release === undefined ? undefined : olderRelease(queue.release);
+		let release = queue.release === undefined ? undefined : olderRelease(queue.release);
+		while (release && unavailable.has(release.slug)) release = olderRelease(release.slug);
 		return release ? releaseQueue(release, { shuffled }) : null;
 	},
 );

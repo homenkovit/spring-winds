@@ -1,9 +1,22 @@
 /* The mockups are 375, 834, 1440, 1920 and 2560 px wide. The layout changes in between. */
 .page {
 	--page-gutter: 16px;
+	--player-bottom: max(8px, env(safe-area-inset-bottom));
 	/* The bar, as tall as its text makes it. */
-	--player-room: calc(28px + max(8px, env(safe-area-inset-bottom)) + max(68px, 2.8rem) + 1.1rem);
+	--player-room: calc(28px + var(--player-bottom) + max(68px, 2.8rem) + 1.1rem);
 	scroll-padding-block: var(--header-stuck) var(--player-room);
+}
+
+/*
+ * On an iPhone's home screen the site reaches the line at the bottom that closes apps, and Safari
+ * tells its height only to pages that lie under the camera too.
+ */
+@supports (-webkit-touch-callout: none) {
+	@media (display-mode: standalone) {
+		.page {
+			--player-bottom: 24px;
+		}
+	}
 }
 
 .body {
