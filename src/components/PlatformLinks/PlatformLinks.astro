@@ -58,3 +58,10 @@ const linked = platforms.filter(({ href }) => href);
 		</ul>
 	</li>
 </ul>
+
+<script>
+	// Back, Forward and the keyboard change the page without a click that would close the menu.
+	document.addEventListener("astro:before-swap", () => {
+		document.getElementById("more-platforms")?.hidePopover();
+	});
+</script>

@@ -13,7 +13,7 @@ const isActive = (href: string) =>
 ---
 
 <header class={styles.header}>
-	{/* Kept between pages, so that the photo does not blink. */}
+	{/* Pictures in the header are kept between pages, so that they do not blink. */}
 	<picture transition:persist="header-photo">
 		<source media="(width < 37.5rem)" srcset={narrowPhoto.src}>
 		<img class={styles.photo} src={widePhoto.src} alt="" fetchpriority="high">
@@ -36,6 +36,6 @@ const isActive = (href: string) =>
 				</a>
 			))}
 		</nav>
-		<div class={styles.platforms}><PlatformLinks /></div>
+		<div class={styles.platforms} transition:persist="header-platforms"><PlatformLinks /></div>
 	</div>
 </header>

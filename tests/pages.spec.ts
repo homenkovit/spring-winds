@@ -232,3 +232,27 @@ test("more opens the band's other pages, also from the keyboard", async ({ page 
 	await expect(instagram).toBeHidden();
 	await expect(more).toBeFocused();
 });
+
+test("links to other platforms stay the same elements on navigation, and their menu closes", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const header = page.getByRole("banner");
+	const more = header.getByRole("button", { name: "more platforms" });
+	const instagram = header.getByRole("link", { name: "Instagram" });
+	const spotify = await header.getByRole("link", { name: "Spotify" }).elementHandle();
+
+	await header.getByRole("link", { name: "Releases" }).click();
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Releases");
+	expect(await spotify?.evaluate((link) => link.isConnected)).toBe(true);
+	await more.click();
+	await expect(instagram).toBeVisible();
+
+	await page.goBack();
+	await expect(page).toHaveTitle("Spring Winds");
+	await expect(instagram).toBeHidden();
+	await more.click();
+	await expect(instagram).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(instagram).toBeHidden();
+});
