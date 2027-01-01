@@ -289,6 +289,29 @@ test("a press acts once after the page has changed", async ({ page }) => {
 	await expect(releases).not.toHaveAttribute("data-was-closed");
 });
 
+for (const width of [320, 375, 1280]) {
+	test(`the menu of formats lines up with its icon and stays on a screen of ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 700 });
+		await page.goto("/releases/harbor/");
+		const right = (locator: Locator) =>
+			locator.evaluate((element) => Math.round(element.getBoundingClientRect().right));
+		const main = page.getByRole("main").locator("download-button");
+		const shown =
+			width < 1280
+				? main
+				: page.locator("main download-button, site-player [data-track-extras] download-button");
+		for (const button of (await shown.all()).slice(0, 3)) {
+			await button.getByRole("button").click();
+			const menu = button.locator("[popover]");
+			await expect(menu).toBeInViewport({ ratio: 1 });
+			expect(await right(menu)).toBe(await right(button.locator("svg")));
+			await page.keyboard.press("Escape");
+		}
+	});
+}
+
 test("a whole release downloads from the list and from a tile", async ({ page }) => {
 	await playLoneStar(page);
 	await player(page).getByRole("button", { name: "Open releases" }).click();

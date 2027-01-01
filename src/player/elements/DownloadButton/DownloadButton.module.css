@@ -35,7 +35,7 @@
 		inset: auto;
 		/* The free space below also keeps the menu off the player's bar. It flips with the menu. */
 		margin: 6px 0 calc(var(--menu-room, 0px) + 6px);
-		position-area: bottom span-right;
+		position-area: bottom span-left;
 		position-try-fallbacks:
 			flip-inline,
 			flip-block,
