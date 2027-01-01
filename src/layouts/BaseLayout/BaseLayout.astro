@@ -3,6 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import Header from "../../components/Header/Header.astro";
 import PageMeta, { type Props as MetaProps } from "../../components/PageMeta.astro";
 import Player from "../../components/Player.astro";
+import { band } from "../../data/band";
 import "../../styles/global.css";
 import interUrl from "../../styles/inter/inter-latin.woff2?url";
 import styles from "./BaseLayout.module.css";
@@ -23,6 +24,7 @@ type Props = MetaProps;
 		{/* Square, because iPhones round the corners themselves. */}
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 		<link rel="manifest" href="/site.webmanifest">
+		<link rel="alternate" href="/rss.xml" type="application/rss+xml" title={band.name}>
 		<link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin>
 		<ClientRouter />
 	</head>

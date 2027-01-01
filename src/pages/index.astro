@@ -19,9 +19,9 @@ import styles from "./_index.module.css";
 		<h1 class={hidden.text}>News and releases</h1>
 		{feed.map((item, index) =>
 			"news" in item ? (
-				<NewsItem item={item.news} />
+				<NewsItem id={item.id} item={item.news} />
 			) : (
-				<div class={styles.release}>
+				<div class={styles.release} id={item.id}>
 					<ReleaseItem release={item.release} view="tiles" song={item.song} eager={index < 2} />
 					{item.announcement && (
 						<div class={styles.announcement}>

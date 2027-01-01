@@ -22,7 +22,7 @@ const toSingle = async ({ id, data }: CollectionEntry<"singles">) => {
 		archives: undefined,
 		tracks: [track],
 	};
-	return { date, release, song: trackId, announcement: data.announcement };
+	return { id, date, release, song: trackId, announcement: data.announcement };
 };
 
 /** Each looks like a release but plays its song from the album, and its title leads there. */

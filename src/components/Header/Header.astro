@@ -1,4 +1,6 @@
 ---
+import { band } from "../../data/band";
+import Icon from "../Icon/Icon.astro";
 import PlatformLinks from "../PlatformLinks/PlatformLinks.astro";
 import styles from "./Header.module.css";
 import { logo, narrowPhoto, widePhoto } from "./photos";
@@ -36,6 +38,10 @@ const isActive = (href: string) =>
 				</a>
 			))}
 		</nav>
+		<a class={styles.email} href={`mailto:${band.email}`} transition:persist="header-email">
+			<Icon name="envelope" />
+			<span class={styles.address}>{band.email}</span>
+		</a>
 		<div class={styles.platforms} transition:persist="header-platforms"><PlatformLinks /></div>
 	</div>
 </header>

@@ -6,14 +6,15 @@ import NewTabLinks from "../NewTabLinks.astro";
 import styles from "./NewsItem.module.css";
 
 interface Props {
+	id: string;
 	item: CollectionEntry<"news">;
 }
 
-const { item } = Astro.props;
+const { id, item } = Astro.props;
 const { Content } = await render(item);
 ---
 
-<article class={styles.item}>
+<article class={styles.item} {id}>
 	<div class={styles.text}>
 		<NewTabLinks><Content /></NewTabLinks>
 	</div>

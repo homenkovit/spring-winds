@@ -5,6 +5,7 @@ import bandcamp from "./icons/bandcamp.svg";
 import deezer from "./icons/deezer.svg";
 import facebook from "./icons/facebook.svg";
 import instagram from "./icons/instagram.svg";
+import rss from "./icons/rss.svg";
 import soundcloud from "./icons/soundcloud.svg";
 import spotify from "./icons/spotify.svg";
 import tidal from "./icons/tidal.svg";
@@ -55,6 +56,12 @@ const linked = platforms.filter(({ href }) => href);
 					</a>
 				</li>
 			))}
+			<li>
+				<a class={styles.menuLink} href="/rss/">
+					<img src={rss.src} alt="" width="20" height="20">
+					RSS
+				</a>
+			</li>
 		</ul>
 	</li>
 </ul>

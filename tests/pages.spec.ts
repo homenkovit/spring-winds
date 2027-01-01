@@ -256,3 +256,82 @@ test("links to other platforms stay the same elements on navigation, and their m
 	await page.keyboard.press("Escape");
 	await expect(instagram).toBeHidden();
 });
+
+for (const [width, height] of [
+	[320, 640],
+	[375, 740],
+	[600, 900],
+	[720, 900],
+	[834, 700],
+	[1100, 900],
+	[1440, 900],
+]) {
+	test(`the header has the address of the band at ${width}×${height}, and nothing overlaps it`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height });
+		await page.goto("/");
+		const header = page.getByRole("banner");
+		const email = header.getByRole("link", { name: "hello@springwinds.band" });
+		await expect(email).toHaveAttribute("href", "mailto:hello@springwinds.band");
+		await expect(email).toBeInViewport({ ratio: 1 });
+		const box = async (part: Locator) => {
+			const found = await part.boundingBox();
+			if (!found) throw new Error("A part of the header is not on the page.");
+			return found;
+		};
+		const own = await box(email);
+		for (const name of ["Photo", "Spotify", "Spring Winds"]) {
+			const other = await box(header.getByRole("link", { name }));
+			const apart =
+				other.x + other.width <= own.x ||
+				own.x + own.width <= other.x ||
+				other.y + other.height <= own.y ||
+				own.y + own.height <= other.y;
+			expect(apart, name).toBe(true);
+		}
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+	});
+}
+
+test("RSS in the menu leads to a page where the address of the feed is copied, and the music goes on", async ({
+	page,
+	context,
+}) => {
+	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+	await page.goto("/releases/harbor/");
+	await page.getByRole("button", { name: "Play Salt Wind" }).click();
+	const pause = page
+		.getByRole("region", { name: "Player" })
+		.getByRole("button", { name: "Pause", exact: true });
+	await expect(pause).toBeVisible();
+
+	const header = page.getByRole("banner");
+	await header.getByRole("button", { name: "more platforms" }).click();
+	await header.getByRole("link", { name: "RSS" }).click();
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("RSS");
+	await expect(header.getByRole("link", { name: "RSS" })).toBeHidden();
+	await expect(pause).toBeVisible();
+
+	const main = page.getByRole("main");
+	await main.getByRole("button", { name: "Copy" }).click();
+	await expect(main.getByRole("status")).toHaveText("Copied");
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+		"https://springwinds.band/rss.xml",
+	);
+});
+
+test("where copying is forbidden, the address of the feed is selected instead", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "clipboard", { value: undefined });
+	});
+	await page.goto("/rss/");
+	const main = page.getByRole("main");
+	await main.getByRole("button", { name: "Copy" }).click();
+	await expect(main.getByRole("status")).toContainText("Could not copy");
+	expect(await page.evaluate(() => String(getSelection()))).toBe(
+		"https://springwinds.band/rss.xml",
+	);
+});

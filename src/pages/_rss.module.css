@@ -1,0 +1,48 @@
+.text {
+	max-width: 40rem;
+}
+
+.text p {
+	margin: 0 0 1.5rem;
+	text-wrap: pretty;
+}
+
+.copy {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 16px;
+}
+
+.address {
+	padding: 0.6rem 16px;
+	border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: 4px;
+	font-size: 1.125rem;
+	overflow-wrap: anywhere;
+	background: white;
+}
+
+.button {
+	padding: 0.4rem 24px;
+	border: 0;
+	border-radius: 1.5rem;
+	font-size: 1.125rem;
+	font-weight: 500;
+	color: var(--light);
+	background: var(--dark);
+}
+
+@media (hover: hover) {
+	.button:hover {
+		color: var(--accent);
+	}
+}
+
+.button:active {
+	color: var(--violet);
+}
+
+.status {
+	font-size: 1.125rem;
+}

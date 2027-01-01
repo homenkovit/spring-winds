@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
+import styles from "./_rss.module.css";
+
+const address = new URL("/rss.xml", Astro.site).href;
+---
+
+<BaseLayout title="RSS" description="Follow the news and releases of Spring Winds in an RSS app.">
+	<div class={styles.text}>
+		<h1>RSS</h1>
+		<p>
+			An RSS app collects what is new on the sites you choose. Copy this address into one, and our
+			music and news will come to you. No email needed.
+		</p>
+		<copy-address class={styles.copy}>
+			<span class={styles.address} data-address>{address}</span>
+			<button class={styles.button} type="button">Copy</button>
+			<span class={styles.status} role="status"></span>
+		</copy-address>
+	</div>
+</BaseLayout>
+
+<script>
+	import "./_copy-address";
+</script>

@@ -32,6 +32,7 @@ for (const [width, height] of [
 			"/photo/",
 			"/photo/pier-night/",
 			"/photo/pier-night/#singer",
+			"/rss/",
 			"/no-such-page/",
 		]) {
 			test(`${path} has no accessibility errors`, async ({ page }) => {
