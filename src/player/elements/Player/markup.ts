@@ -2,6 +2,7 @@ import { downloadButton } from "../DownloadButton/markup";
 import { html } from "../html";
 import { icon } from "../Icon/markup";
 import "../motion.css";
+import { liveLyrics } from "../LiveLyrics/markup";
 import { playIcon } from "../PlayIcon/markup";
 import { releaseListHeader } from "../ReleaseList/markup";
 import styles from "./Player.module.css";
@@ -31,7 +32,7 @@ export const playerContents = () => html`
 						<span data-release></span> <span class="${styles.kind}" data-kind></span>
 					</span>
 					<span class="${styles.track}" data-title>Nothing is playing</span>
-					<span class="${styles.action}" data-now-action></span>
+					<span class="${styles.visuallyHidden}" data-now-action></span>
 				</span>
 			</button>
 			<button class="${styles.releases}" type="button" data-open-releases aria-expanded="false">
@@ -133,15 +134,17 @@ export const playerContents = () => html`
 			closedby="closerequest"
 		>
 			${closeButton()}
-			<div class="${windowStyles.header}" data-releases-header>${releaseListHeader()}</div>
-			<div class="${windowStyles.backRow}" data-back-row hidden>
-				<button class="${windowStyles.back}" type="button" data-back>
-					${icon("arrow-left", { size: 20 })}
-					${icon("expand", { size: 20 })}
-					<span data-back-label></span>
-				</button>
+			<div class="${windowStyles.contents}" data-contents tabindex="-1">
+				<div class="${windowStyles.header}" data-releases-header>${releaseListHeader()}</div>
+				<div class="${windowStyles.backRow}" data-back-row hidden>
+					<button class="${windowStyles.back}" type="button" data-back>
+						${icon("arrow-left", { size: 20 })}
+						${icon("expand", { size: 20 })}
+						<span data-back-label></span>
+					</button>
+				</div>
+				<div class="${windowStyles.releases}" data-releases></div>
 			</div>
-			<div class="${windowStyles.releases}" data-releases></div>
 		</dialog>
 		<dialog
 			class="${windowStyles.window}"
@@ -150,9 +153,9 @@ export const playerContents = () => html`
 			closedby="closerequest"
 		>
 			${closeButton()}
-			<div class="${windowStyles.text}">
-				<h1 class="${windowStyles.lyricsTitle}" data-lyrics-title>Lyrics</h1>
-				<div class="${windowStyles.lyricsText}" data-lyrics></div>
+			<div class="${windowStyles.contents} ${windowStyles.lyrics}" data-contents tabindex="-1">
+				<h1 class="${styles.visuallyHidden}" data-lyrics-title>Lyrics</h1>
+				${liveLyrics()}
 			</div>
 		</dialog>
 	</player-windows>

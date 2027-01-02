@@ -1,6 +1,5 @@
-import { loadLyrics } from "../../lyrics";
+import { LYRICS_FAILED, loadLyrics, plainLyrics } from "../../lyrics";
 import { ConnectedElement } from "../connected-element";
-import { showLyrics } from "../show-lyrics";
 
 class LyricsButton extends ConnectedElement {
 	protected connect() {
@@ -31,8 +30,14 @@ class LyricsButton extends ConnectedElement {
 		delete text.dataset.src;
 		text.textContent = "Loading…";
 		const lyrics = await loadLyrics(src);
-		showLyrics(text, lyrics, text.dataset.language);
-		if (lyrics === undefined) text.dataset.src = src;
+		if (lyrics === undefined) {
+			text.textContent = LYRICS_FAILED;
+			text.dataset.src = src;
+			return;
+		}
+		text.textContent = plainLyrics(lyrics);
+		// Not before: a Russian voice must not read the messages in English.
+		if (text.dataset.language) text.lang = text.dataset.language;
 	}
 }
 

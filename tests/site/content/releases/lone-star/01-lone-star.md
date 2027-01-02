@@ -2,7 +2,7 @@
 title: Lone Star
 ---
 
-First line
-Second line
+[00:02] First line
+[00:06] Second line [00:08]
 
-Second verse
+[00:16] Second verse

@@ -44,15 +44,15 @@ spotify: https://open.spotify.com/album/...
 appleMusic: https://music.apple.com/album/...
 ```
 
-A track. Its file name starts with its number and has only Latin letters, digits, `.`, `_` and `-`. Below the second `---` go the lyrics as plain text. Spaces and empty lines are shown as written. Leave it empty if there are none. `language` is for lyrics that are not in English, such as `language: ru`, so that screen readers read them in the right voice.
+A track. Its file name starts with its number and has only Latin letters, digits, `.`, `_` and `-`. Below the second `---` go the lyrics as plain text. Spaces and empty lines are shown as written. Leave it empty if there are none. A line may start with the time it is sung at, such as `[01:02.5]`: minutes, seconds and parts of a second. Then the lyrics in the player move with the song. A line before a long pause also ends with the time when the voice stops, and so does the last one. Either all lines of a song have it or none, and empty lines need none. Pages do not show it. `language` is for lyrics that are not in English, such as `language: ru`, so that screen readers read them in the right voice.
 
 ```md
 ---
 title: Taste of Dust
 ---
 
-First line
-Second line
+[00:04.3] First line
+[00:09.1] Second line [00:14]
 ```
 
 Then make the audio. Until then the build fails.

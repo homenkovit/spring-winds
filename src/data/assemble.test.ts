@@ -115,6 +115,25 @@ test("lyrics keep their spaces and empty lines", () => {
 	assert.equal(cleanLyrics("\n"), "");
 });
 
+test("either all lines of a song have their time or none", () => {
+	const assemble = (body: string) =>
+		assembleReleases(
+			[release("one", "2020-01-01")],
+			[{ ...track("one/01-a"), body }],
+			audio(["one/01-a"]),
+		);
+	assemble("One\n\nTwo");
+	assemble("[00:01.5] One\n\n[00:03] Two");
+	assert.throws(() => assemble("[00:01.5] One\nTwo"), /"Two" has no time/);
+	assert.throws(() => assemble("[00:03] One\n[00:01.5] Two"), /"Two" has an earlier time/);
+	assert.throws(() => assemble("[00:03] One [00:08]\n[00:07] Two"), /"Two" has an earlier time/);
+	assert.throws(() => assemble("[00:03] One [00:02]"), /"One" ends before it starts/);
+	assemble("[00:03] One [00:08] \n[00:09] Two");
+	for (const typo of ["[00:03] One[00:08]", "[00:03] One [00:78]", "[00:73] One"]) {
+		assert.throws(() => assemble(typo), /has a time that cannot be read/);
+	}
+});
+
 test("news go newest first and must have a text", () => {
 	const item = (id: string, date: string, body = "Text") => ({ id, body, data: { date } });
 	const news = [item("old", "2019-01-01"), item("new", "2020-01-01")];

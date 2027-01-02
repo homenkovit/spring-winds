@@ -9,6 +9,8 @@
 	--detail: white;
 	--menu-room: var(--player-room);
 	--sticky-background: var(--window);
+	/* Counted from the padding, which ends 2rem above the bar. */
+	--sticky-bottom: -1rem;
 	position: fixed;
 	inset: 0;
 	z-index: 2;
@@ -55,6 +57,11 @@
 	outline-offset: 2px;
 }
 
+/* It has the focus only so that keys scroll the window. */
+.window .contents:focus-visible {
+	outline: none;
+}
+
 .releases,
 .header,
 .backRow {
@@ -89,21 +96,9 @@
 	display: none;
 }
 
-.text {
-	max-width: 29rem;
+.lyrics {
+	max-width: 52rem;
 	margin-inline: auto;
-	font-size: 1.5rem;
-	line-height: 1.42;
-}
-
-.lyricsText {
-	white-space: pre-wrap;
-}
-
-.lyricsTitle {
-	font-size: 1.875rem;
-	font-weight: 700;
-	text-transform: none;
 }
 
 @media (width < 68.75rem) {
@@ -179,15 +174,6 @@
 
 	.chevronIcon {
 		display: none;
-	}
-
-	/* The bar already names the song. */
-	.lyricsTitle {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
 	}
 }
 

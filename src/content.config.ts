@@ -48,7 +48,7 @@ const releases = defineCollection({
 		}),
 });
 
-/** The body is the lyrics, as plain text. */
+/** The body is the lyrics, as plain text, and may have the time of each line. */
 const tracks = defineCollection({
 	loader: glob({
 		base: `${contentDir}/releases`,

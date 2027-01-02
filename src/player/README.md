@@ -6,6 +6,7 @@ A part of its own: it knows nothing about the site around it. Why: [ADR 5](../..
 - **Saving for offline**, optional. Call `setOfflineStorage` from `offline.ts` after `setReleases` with something that saves, lists and removes releases. Without it the buttons stay hidden. Call `renewOutdated` after the page has loaded, to save again the releases whose files have been replaced. The player shows the state and steps over what cannot play without a network.
 - **Markup.** `<site-player>` with `playerClass` and `playerContents()` from `elements/Player/markup.ts`, kept between pages. Its neighbours in the parent element are the page: they become `inert` while the player covers them.
 - **Scripts.** `elements/Player/site-player.ts` and `elements/Player/player-windows.ts`, and for a block on a page the script next to its `markup.ts`.
+- **Lyrics.** `lyricsUrl` of a track is a text file. Its lines may start with the time they are sung at, as in LRC files: `[01:02.5] Words`. Then they move with the song in the player. A line may also end with the time when the voice stops: `[01:02.5] Words [01:06]`. Then a long pause after it is shown with dots. Elsewhere the times are not shown.
 - **Base styles.** `src/styles/global.css` resets buttons, headings, links and `[hidden]`, and the blocks build on that.
 
 ## What the site uses
@@ -34,5 +35,7 @@ The site has to set these on `:root`. They have no defaults.
 | `--player-room` | The height of the bar, which windows keep free at the bottom |
 
 What shows lyrics under their songs sets `--sticky-background`, the color under the row of an open song, and `--sticky-top`, the height of what is stuck to the top of the screen, if anything is.
+
+The window with the lyrics of the current song sets `--sticky-bottom`, the distance of "Back to current line" from the bottom of its padding.
 
 A page may set these around a release or a button to fit its background: `--highlight`, `--row-hover`, `--detail`, `--pill`, `--pill-text`, `--pill-hover`, `--pill-hover-text`, `--menu-room`, `--cover-size` (in the list) and `--song-weight`.

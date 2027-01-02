@@ -5,7 +5,7 @@ type Way = "up" | "down" | "inside";
 /** With "song" the bar grows into the song's screen or shrinks back. */
 export type Motion = Way | `${Way} song`;
 
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+export const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let latest: ViewTransition | undefined;
 

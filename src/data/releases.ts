@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CatalogRelease } from "../player/catalog";
 import type { Downloads } from "../player/format";
+import { plainLyrics } from "../player/lyrics";
 import { assembleReleases, checkContentFiles, type TrackAudio } from "./assemble";
 import { band } from "./band";
 import { contentDir } from "./content-dir";
@@ -63,7 +64,7 @@ const downloads = ({ mp3, flac, wav }: Downloads): Downloads => ({
 });
 
 export const lyrics: Record<string, string> = Object.fromEntries(
-	releases.flatMap(({ tracks }) => tracks.map((track) => [track.id, track.lyrics])),
+	releases.flatMap(({ tracks }) => tracks.map((track) => [track.id, plainLyrics(track.lyrics)])),
 );
 
 export const platformLinks = ({ spotify, appleMusic }: { spotify?: string; appleMusic?: string }) =>

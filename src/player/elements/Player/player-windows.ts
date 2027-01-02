@@ -1,14 +1,17 @@
 import { $releases, findRelease } from "../../catalog";
-import { loadLyrics } from "../../lyrics";
 import { $track } from "../../store";
 import { ConnectedElement } from "../connected-element";
+import type { LiveLyrics } from "../LiveLyrics/live-lyrics";
+import "../LiveLyrics/live-lyrics";
+import { reduced } from "../motion";
 import { releaseItem } from "../ReleaseItem/markup";
 import "../ReleaseItem/release-item";
 import { releaseList } from "../ReleaseList/markup";
 import "../ReleaseList/release-list";
-import { showLyrics } from "../show-lyrics";
 import { pullToClose } from "./pull";
 import { $view, changeView, closeView, compact, openWindow, type PlayerWindow } from "./view";
+
+const ARROW_STEPS: Record<string, number> = { ArrowUp: -60, ArrowDown: 60 };
 
 /**
  * The dialogs are not modal, or the bar would stop working: <site-player> turns off the page behind
@@ -35,6 +38,7 @@ class PlayerWindows extends ConnectedElement {
 				event.preventDefault();
 				changeView(close);
 			});
+			this.on(dialog, "keydown", (event) => this.#scrollByArrow(dialog, event));
 			this.on(dialog, "close", () => {
 				if (!dialog.open) close();
 			});
@@ -43,14 +47,38 @@ class PlayerWindows extends ConnectedElement {
 		this.on(this.find("[data-releases]"), "click", (event) => this.#openRelease(event));
 		this.on(this.find("[data-back]"), "click", () => changeView(() => this.#backToList()));
 
+		this.on(document, "pointerup", (event) => this.#returnFocus(event));
+
 		this.watch($view, (view) => this.#render(openWindow(view)));
-		this.watch($track, () => {
-			if ($view.get().name === "lyrics") this.#showLyrics();
+		this.watch($track, (track) => {
+			this.find("[data-lyrics-title]").textContent = track?.title ?? "";
 		});
 	}
 
 	#dialog(name: PlayerWindow["name"]) {
 		return this.find<HTMLDialogElement>(`[data-window="${name}"]`);
+	}
+
+	/** When Safari is busy, its own scroll misses that the key was released and runs to the end. */
+	#scrollByArrow(dialog: HTMLDialogElement, event: KeyboardEvent) {
+		const step = ARROW_STEPS[event.key];
+		const hasModifier = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+		if (!step || hasModifier || event.defaultPrevented) return;
+		if (event.target instanceof HTMLInputElement) return;
+		event.preventDefault();
+		const behavior = event.repeat || reduced.matches ? "instant" : "smooth";
+		dialog.scrollBy({ top: step, behavior });
+	}
+
+	/** From the bar or the fixed close button keys would not scroll the window. */
+	#focusContents(name: PlayerWindow["name"]) {
+		this.find(`[data-window="${name}"] [data-contents]`).focus({ preventScroll: true });
+	}
+
+	#returnFocus({ pointerType }: PointerEvent) {
+		const open = openWindow($view.get());
+		if (!open || pointerType !== "mouse" || document.querySelector(":popover-open")) return;
+		if (!this.#dialog(open.name).contains(document.activeElement)) this.#focusContents(open.name);
 	}
 
 	#openRelease(event: MouseEvent) {
@@ -86,13 +114,18 @@ class PlayerWindows extends ConnectedElement {
 			if (open?.name !== name) this.#dialog(name).close();
 		}
 		if (open?.name !== "releases") this.find("[data-releases]").replaceChildren();
+		const lyrics = this.find<LiveLyrics>("live-lyrics");
+		if (open?.name !== "lyrics") lyrics.close();
 		if (!open) return;
 
 		if (open.name === "releases") this.#showReleases(open.only);
-		else this.#showLyrics();
 		const dialog = this.#dialog(open.name);
-		if (!dialog.open) dialog.show();
+		if (!dialog.open) {
+			dialog.show();
+			this.#focusContents(open.name);
+		}
 		dialog.scrollTop = 0;
+		if (open.name === "lyrics") lyrics.open();
 	}
 
 	#showReleases(only?: string) {
@@ -109,23 +142,6 @@ class PlayerWindows extends ConnectedElement {
 			? releaseItem(chosen, { view: "alone", lyrics, offline: true })
 			: releaseList($releases.get(), lyrics);
 		this.find("[data-releases]").innerHTML = String(contents);
-	}
-
-	async #showLyrics() {
-		const track = $track.get();
-		const text = this.find("[data-lyrics]");
-		this.find("[data-lyrics-title]").textContent = track?.title ?? "";
-		text.replaceChildren();
-		text.removeAttribute("lang");
-		if (!track?.lyricsUrl) {
-			text.textContent = "There are no lyrics for this song.";
-			return;
-		}
-
-		const lyrics = await loadLyrics(track.lyricsUrl);
-		// The next song may have started in the meantime.
-		if ($track.get()?.id !== track.id) return;
-		showLyrics(text, lyrics, track.language);
 	}
 }
 
