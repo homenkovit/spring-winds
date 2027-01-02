@@ -50,8 +50,8 @@ class PlayerWindows extends ConnectedElement {
 		this.on(document, "pointerup", (event) => this.#returnFocus(event));
 
 		this.watch($view, (view) => this.#render(openWindow(view)));
-		this.watch($track, (track) => {
-			this.find("[data-lyrics-title]").textContent = track?.title ?? "";
+		this.watch($track, () => {
+			if ($view.get().name === "lyrics") this.#showLyricsTitle();
 		});
 	}
 
@@ -125,7 +125,14 @@ class PlayerWindows extends ConnectedElement {
 			this.#focusContents(open.name);
 		}
 		dialog.scrollTop = 0;
-		if (open.name === "lyrics") lyrics.open();
+		if (open.name === "lyrics") {
+			this.#showLyricsTitle();
+			lyrics.open();
+		}
+	}
+
+	#showLyricsTitle() {
+		this.find("[data-lyrics-title]").textContent = $track.get()?.title ?? "";
 	}
 
 	#showReleases(only?: string) {
