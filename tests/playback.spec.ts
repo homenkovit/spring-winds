@@ -152,6 +152,64 @@ test("the volume slider changes the volume", async ({ page }) => {
 	expect(await page.evaluate(() => window.probe.audio.volume)).toBe(0.5);
 });
 
+test("the volume is kept after a reload, without playing", async ({ page }) => {
+	await page.goto("/");
+	const slider = page.getByRole("slider", { name: "Volume" });
+	const volume = () => page.evaluate(() => window.probe.audio.volume);
+	for (const chosen of [0.3, 0]) {
+		await slider.fill(String(chosen));
+		await page.reload();
+		await expect(slider).toHaveValue(String(chosen));
+		expect(await volume()).toBe(chosen);
+	}
+});
+
+test("without the volume slider the player opens loud, and the kept volume is not lost", async ({
+	page,
+}) => {
+	const slider = page.getByRole("slider", { name: "Volume" });
+	const volume = () => page.evaluate(() => window.probe.audio.volume);
+	const wide = { width: 1280, height: 720 };
+	const narrow = { width: 1000, height: 720 };
+	await page.setViewportSize(wide);
+	await page.goto("/");
+	await slider.fill("0");
+
+	await page.setViewportSize(narrow);
+	await expect(slider).toBeHidden();
+	expect(await volume()).toBe(0);
+	await page.reload();
+	await expect(page.locator("[data-title]")).toHaveText("Lone Star");
+	expect(await volume()).toBe(1);
+
+	await page.setViewportSize(wide);
+	await expect(slider).toHaveValue("1");
+	await page.reload();
+	await expect(slider).toHaveValue("0");
+	expect(await volume()).toBe(0);
+});
+
+test("a volume changed in another tab leaves the saved place alone", async ({ page, context }) => {
+	await page.goto("/releases/harbor/");
+	await page.getByRole("button", { name: "Play Low Tide" }).click();
+	await waitForSound(page);
+	const other = await context.newPage();
+	await other.goto("/");
+	await page.getByRole("button", { name: "Play Last Light" }).click();
+	await expect.poll(async () => (await saved(page)).track).toBe("harbor/06-last-light");
+
+	await other.getByRole("slider", { name: "Volume" }).fill("0.3");
+	await other.reload();
+	expect((await saved(page)).track).toBe("harbor/06-last-light");
+});
+
+test("a broken saved volume leaves the music loud", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("player-volume", "7"));
+	await page.goto("/");
+	await expect(page.getByRole("slider", { name: "Volume" })).toHaveValue("1");
+	expect(await page.evaluate(() => window.probe.audio.volume)).toBe(1);
+});
+
 test("a browser without Opus in MP4 plays the MP3", async ({ page }) => {
 	await page.addInitScript(() => {
 		HTMLMediaElement.prototype.canPlayType = () => "";

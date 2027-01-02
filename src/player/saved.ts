@@ -3,6 +3,8 @@ import type { Repeat } from "./store.ts";
 
 // All tabs share it: the last one that played wins.
 const KEY = "player";
+// Apart from the rest: a tab that only changes the volume must not replace the place saved by another.
+const VOLUME_KEY = "player-volume";
 
 export interface Saved {
 	/** Absent until the visitor chooses some music. */
@@ -26,6 +28,23 @@ export function readSaved(): Saved | null {
 		return isSaved(value) ? value : null;
 	} catch {
 		return null;
+	}
+}
+
+export function saveVolume(volume: number) {
+	try {
+		localStorage.setItem(VOLUME_KEY, String(volume));
+	} catch {
+		// Storage is full or forbidden. The volume lasts until a reload.
+	}
+}
+
+export function readSavedVolume(): number | undefined {
+	try {
+		const volume = Number.parseFloat(localStorage.getItem(VOLUME_KEY) ?? "");
+		if (volume >= 0 && volume <= 1) return volume;
+	} catch {
+		// Storage is forbidden.
 	}
 }
 

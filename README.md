@@ -153,7 +153,7 @@ Every push to `main` publishes the site to springwinds.band, but only after all 
 - `src/player/player.ts`: the only `Audio` element and the commands. It is not in the markup, so navigation does not touch it.
 - `src/player/store.ts`: state (Nano Stores). The interface only reads it.
 - `src/player/queue.ts`: queue rules as pure functions.
-- `src/player/saved.ts`: the track, position and queue in `localStorage`, so that a reload goes on from there.
+- `src/player/saved.ts`: the track, position, queue and volume in `localStorage`, so that a reload goes on from there.
 - `src/player/offline.ts`: which releases are saved on the device and whether there is a network. `src/offline` does the saving.
 - `src/player/catalog.ts`: what the player knows about the music. `src/components/Player.astro` puts it into every page as JSON, built from the content files by `src/data/releases.ts`, and hands it over with `setReleases`.
 - `src/player/README.md`: what the player expects from the site around it, CSS variables included.

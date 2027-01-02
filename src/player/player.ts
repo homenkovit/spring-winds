@@ -2,7 +2,7 @@ import { $releases, type CatalogRelease, findRelease, findTrack, setCatalog } fr
 import { savesData } from "./data-saver.ts";
 import { $availableReleases, $unavailable, sourceOf } from "./offline.ts";
 import { createQueue, keepTracks, type Queue, setShuffled, stepBack, stepUntil } from "./queue.ts";
-import { readSaved, save } from "./saved.ts";
+import { readSaved, readSavedVolume, save, saveVolume } from "./saved.ts";
 import {
 	$active,
 	$nextQueue,
@@ -103,6 +103,12 @@ export function seek(seconds: number) {
 export function setVolume(volume: number) {
 	audio.volume = volume;
 	$volume.set(volume);
+	saveVolume(volume);
+}
+
+export function restoreVolume() {
+	const volume = readSavedVolume();
+	if (volume !== undefined) setVolume(volume);
 }
 
 export function toggleShuffle() {

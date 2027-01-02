@@ -3,6 +3,7 @@ import {
 	cycleRepeat,
 	next,
 	previous,
+	restoreVolume,
 	seek,
 	setVolume,
 	togglePlay,
@@ -29,6 +30,11 @@ import {
 	toggleLyrics,
 	toggleReleases,
 } from "./view";
+
+/** The same conditions hide the slider in Player.module.css. */
+const hasVolumeSlider = !compact.matches && !window.matchMedia("(hover: none)").matches;
+// Without the slider nobody could make a quiet or silent player louder.
+if (hasVolumeSlider) restoreVolume();
 
 function updateSliderFill(slider: HTMLInputElement) {
 	const share = slider.valueAsNumber / (Number(slider.max) || 1);
