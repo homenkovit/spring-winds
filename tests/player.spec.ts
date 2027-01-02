@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { finger } from "./finger";
+import { catchAudio, jumpTo, playhead } from "./probe";
 
 const player = (page: Page) => page.getByRole("region", { name: "Player" });
 
@@ -15,6 +16,9 @@ const stopsCoasting = (list: Locator) =>
 			await new Promise((resolve) => setTimeout(resolve, 100));
 		} while (element.scrollTop !== top);
 	});
+
+const centre = (line: Locator) =>
+	line.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
 
 /** Opens the list of formats and downloads one of them. */
 async function download(scope: Locator, button: string, format: string) {
@@ -186,6 +190,217 @@ test("lyrics follow the song", async ({ page }) => {
 	await lyrics.getByRole("button", { name: "Close" }).click();
 	await expect(lyrics).toBeHidden();
 	await expect(button).toBeDisabled();
+});
+
+test("keys scroll the releases right after they open, and Tab leads to their first button", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 500 });
+	await page.goto("/");
+	await player(page).getByRole("button", { name: "Open releases" }).click();
+	const releases = page.getByRole("dialog", { name: "Releases" });
+	await expect(releases).toBeVisible();
+	await page.keyboard.press("ArrowDown");
+	await expect.poll(() => releases.evaluate((dialog) => dialog.scrollTop)).toBeGreaterThan(0);
+	await page.keyboard.press("Tab");
+	await expect(releases.locator("[data-releases-header] button").first()).toBeFocused();
+});
+
+test("keys still scroll the lyrics after a click in the bar", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 500 });
+	await playLoneStar(page);
+	await player(page).getByRole("button", { name: "Lyrics" }).click();
+	const lyrics = page.getByRole("dialog", { name: "Lyrics" });
+	await expect(lyrics).toContainText("First line");
+	const scrolled = () => lyrics.evaluate((dialog) => dialog.scrollTop);
+	const pause = player(page).getByRole("button", { name: "Pause", exact: true });
+	const position = player(page).getByRole("slider", { name: "Position" });
+	for (const control of [pause, position]) {
+		await lyrics.evaluate((dialog) => dialog.scrollTo(0, 0));
+		const box = await control.boundingBox();
+		if (!box) throw new Error("The bar has no such control.");
+		await page.mouse.click(box.x + 8, box.y + box.height / 2);
+		await page.keyboard.press("ArrowDown");
+		await expect.poll(scrolled).toBeGreaterThan(20);
+		await stopsCoasting(lyrics);
+		await page.keyboard.press("ArrowUp");
+		await expect.poll(scrolled).toBeLessThan(5);
+	}
+});
+
+test("the lyrics move with the song until the visitor scrolls", async ({ page }) => {
+	await catchAudio(page);
+	await page.setViewportSize({ width: 1280, height: 500 });
+	await playLoneStar(page);
+	await player(page).getByRole("button", { name: "Pause", exact: true }).click();
+	await jumpTo(page, 6);
+	await player(page).getByRole("button", { name: "Lyrics" }).click();
+	const lyrics = page.getByRole("dialog", { name: "Lyrics" });
+	const current = lyrics.locator("[aria-current]");
+	await expect(current).toHaveText("Second line");
+	await expect(lyrics).not.toContainText("[00:");
+
+	const scrolled = () => lyrics.evaluate((dialog) => dialog.scrollTop);
+	const back = lyrics.getByRole("button", { name: "Back to current line" });
+	await jumpTo(page, 16);
+	await expect(current).toHaveText("Second verse");
+	await expect.poll(scrolled).toBeGreaterThan(0);
+	await stopsCoasting(lyrics);
+	// A slow computer may not have finished the smooth scroll.
+	await centre(current);
+	const following = await scrolled();
+	await expect(back).toBeHidden();
+
+	// Not hover(): it may scroll by itself while the window is still opening.
+	await page.mouse.move(640, 200);
+	await page.mouse.wheel(0, -1000);
+	await expect.poll(scrolled).toBe(0);
+	await expect(back).toBeInViewport();
+	const bar = await player(page).locator("[data-bar]").boundingBox();
+	const button = await back.boundingBox();
+	expect((bar?.y ?? 0) - (button?.y ?? 0) - (button?.height ?? 0)).toBeCloseTo(16, 0);
+	await jumpTo(page, 6);
+	await expect(current).toHaveText("Second line");
+	await jumpTo(page, 16);
+	await expect(current).toHaveText("Second verse");
+	expect(await scrolled()).toBe(0);
+	await back.click();
+	await expect(back).toBeHidden();
+	await expect.poll(scrolled).toBeCloseTo(following, 0);
+
+	await jumpTo(page, 6);
+	await expect(current).toHaveText("Second line");
+	await jumpTo(page, 16);
+	await expect.poll(scrolled).toBeGreaterThan(5);
+	await page.mouse.wheel(0, -1000);
+	await expect(back).toBeVisible();
+	await expect.poll(scrolled).toBe(0);
+	await lyrics.getByText("First line").click();
+	await expect(current).toHaveText("First line");
+	expect(await playhead(page)).toBe(2);
+	await expect(back).toBeHidden();
+});
+
+test("the lyrics follow again from the keyboard, a pressed line and a new window size", async ({
+	page,
+}) => {
+	await catchAudio(page);
+	await page.setViewportSize({ width: 1280, height: 500 });
+	await playLoneStar(page);
+	await player(page).getByRole("button", { name: "Pause", exact: true }).click();
+	await jumpTo(page, 16);
+	await player(page).getByRole("button", { name: "Lyrics" }).click();
+	const lyrics = page.getByRole("dialog", { name: "Lyrics" });
+	const back = lyrics.getByRole("button", { name: "Back to current line" });
+	const current = lyrics.locator("[aria-current]");
+	await expect(current).toHaveText("Second verse");
+	await stopsCoasting(lyrics);
+	await centre(current);
+	const scrolled = () => lyrics.evaluate((dialog) => dialog.scrollTop);
+	const following = await scrolled();
+	expect(following).toBeGreaterThan(0);
+
+	// Nothing to scroll sideways, so the song keeps leading.
+	await page.mouse.move(640, 200);
+	await page.mouse.wheel(200, 0);
+	await page.waitForTimeout(300);
+	await expect(back).toBeHidden();
+
+	await page.keyboard.press("ArrowUp");
+	await expect(back).toBeVisible();
+	await back.press("Enter");
+	await expect(back).toBeHidden();
+	await expect.poll(scrolled).toBeCloseTo(following, 0);
+	await page.keyboard.press("ArrowUp");
+	await expect(back).toBeVisible();
+
+	await current.click();
+	await expect(back).toBeHidden();
+	await expect.poll(scrolled).toBeCloseTo(following, 0);
+
+	const middle = () =>
+		current.evaluate((line) => {
+			const { top, height } = line.getBoundingClientRect();
+			return Math.abs(top + height / 2 - innerHeight / 2);
+		});
+	await page.setViewportSize({ width: 500, height: 420 });
+	await expect.poll(middle).toBeLessThan(80);
+	await expect(back).toBeHidden();
+
+	const { width } = await lyrics.evaluate((dialog) => dialog.getBoundingClientRect());
+	await page.mouse.click(width - 4, 200);
+	await expect(back).toBeVisible();
+});
+
+test("a late answer does not replace the lyrics that were opened again", async ({
+	page,
+	context,
+}) => {
+	await playLoneStar(page);
+	const held: (() => void)[] = [];
+	await context.route("**/*.txt", async (route) => {
+		if (held.length > 0) return route.continue();
+		await new Promise<void>((resolve) => held.push(resolve));
+		await route.abort();
+	});
+	const button = player(page).getByRole("button", { name: "Lyrics" });
+	const lyrics = page.getByRole("dialog", { name: "Lyrics" });
+	await button.click();
+	await expect.poll(() => held.length).toBe(1);
+	await button.click();
+	await expect(lyrics).toBeHidden();
+	await button.click();
+	await expect(lyrics).toContainText("First line");
+	const failed = context.waitForEvent("requestfailed");
+	held[0]();
+	await failed;
+	await page.waitForTimeout(100);
+	await expect(lyrics).toContainText("First line");
+});
+
+test("dots fill a long pause while the music plays", async ({ page }) => {
+	await catchAudio(page);
+	await playLoneStar(page);
+	await jumpTo(page, 12);
+	await player(page).getByRole("button", { name: "Lyrics" }).click();
+	const lyrics = page.getByRole("dialog", { name: "Lyrics" });
+	const dots = lyrics.locator("[aria-current] > span");
+	await expect(dots).toHaveCSS("opacity", "1");
+	await expect(dots.locator("i").first()).toHaveCSS("opacity", "1");
+	await expect(dots.locator("i").last()).toHaveCSS("opacity", "0.3");
+	await expect(lyrics).not.toContainText("[00:");
+
+	await player(page).getByRole("button", { name: "Pause", exact: true }).click();
+	await expect(dots).toHaveCSS("opacity", "0");
+	await jumpTo(page, 16);
+	await expect(lyrics.locator("[aria-current]")).toHaveText("Second verse");
+});
+
+test("the screen stays on while the lyrics are open and the music plays", async ({ page }) => {
+	await page.addInitScript(() => {
+		const { wakeLock } = navigator;
+		const request = wakeLock.request.bind(wakeLock);
+		wakeLock.request = async (type) => {
+			const lock = await request(type);
+			document.documentElement.dataset.screenLock = "held";
+			lock.addEventListener("release", () => {
+				document.documentElement.dataset.screenLock = "released";
+			});
+			return lock;
+		};
+	});
+	await playLoneStar(page);
+	const lock = (state: string) => page.locator(`html[data-screen-lock="${state}"]`);
+	await expect(page.locator("html[data-screen-lock]")).toHaveCount(0);
+	const button = player(page).getByRole("button", { name: "Lyrics" });
+	await button.click();
+	await expect(lock("held")).toHaveCount(1);
+	await player(page).getByRole("button", { name: "Pause", exact: true }).click();
+	await expect(lock("released")).toHaveCount(1);
+	await player(page).getByRole("button", { name: "Play", exact: true }).click();
+	await expect(lock("held")).toHaveCount(1);
+	await button.click();
+	await expect(lock("released")).toHaveCount(1);
 });
 
 test("lyrics open under any song in the releases window, also after a failure", async ({
@@ -713,6 +928,23 @@ test.describe("pulled down by a finger", () => {
 		await expect(sheet).not.toHaveAttribute("data-pulled");
 		await expect(sheet).toHaveCSS("translate", "none");
 		await expect(player(page).locator("[data-toggle]")).toBeInViewport({ ratio: 1 });
+	});
+
+	test("lyrics still follow the song after a short pull", async ({ page }) => {
+		await playLoneStar(page);
+		await player(page).locator("[data-now]").click();
+		await player(page).getByRole("button", { name: "Lyrics" }).click();
+		await atRest(page);
+		const lyrics = page.getByRole("dialog", { name: "Lyrics" });
+		await expect(lyrics).toContainText("First line");
+		const { pull, lift } = await finger(page);
+		await pull([100, 30], [100, 90], 40);
+		await page.waitForTimeout(150);
+		await lift();
+		await atRest(page);
+		await expect(lyrics).toHaveCSS("translate", "none");
+		await expect(lyrics).toBeVisible();
+		await expect(lyrics.getByRole("button", { name: "Back to current line" })).toBeHidden();
 	});
 
 	test("releases and lyrics close to the page, and the bar leads to the song", async ({ page }) => {

@@ -39,9 +39,10 @@ export abstract class ConnectedElement extends HTMLElement {
 		target: EventTarget,
 		type: Type,
 		handler: (event: Events[Type]) => void,
+		options?: AddEventListenerOptions,
 	) {
 		const { signal } = this.#connection;
-		target.addEventListener(type, handler as (event: Event) => void, { signal });
+		target.addEventListener(type, handler as (event: Event) => void, { ...options, signal });
 	}
 
 	protected onAll(target: EventTarget, handlers: Handlers) {

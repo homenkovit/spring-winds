@@ -1,4 +1,5 @@
 import type { Downloads } from "../player/format.ts";
+import { parseLyrics } from "../player/lyrics.ts";
 
 export interface TrackEntry {
 	id: string;
@@ -177,7 +178,9 @@ export function releaseTracks(slug: string, tracks: TrackEntry[]) {
 				`Track "${id}": the file name may have only a-z, A-Z, 0-9, ".", "_" and "-" in it.`,
 			);
 		}
-		return { id, ...data, lyrics: cleanLyrics(body ?? "") };
+		const lyrics = cleanLyrics(body ?? "");
+		checkLyricsTimes(id, lyrics);
+		return { id, ...data, lyrics };
 	});
 }
 
@@ -186,6 +189,34 @@ export function cleanLyrics(text: string): string {
 		.replaceAll("\r\n", "\n")
 		.replace(/^\s*\n/, "")
 		.trimEnd();
+}
+
+/** A line that was added without its time would never be highlighted. */
+function checkLyricsTimes(id: string, lyrics: string) {
+	const lines = parseLyrics(lyrics).filter(({ text, start }) => text.trim() || start !== undefined);
+	const mistyped = lines.find(({ text }) => /\[\d+:\d/.test(text));
+	if (mistyped) {
+		throw new Error(
+			`Track "${id}": "${mistyped.text}" has a time that cannot be read. It looks like [01:02.5], first in the line or last after a space.`,
+		);
+	}
+	if (lines.every(({ start }) => start === undefined)) return;
+
+	let previous = 0;
+	for (const { text, start, end } of lines) {
+		if (start === undefined) {
+			throw new Error(
+				`Track "${id}": the line "${text}" has no time, such as [01:02.5], and others have.`,
+			);
+		}
+		if (start < previous) {
+			throw new Error(`Track "${id}": the line "${text}" has an earlier time than the one above.`);
+		}
+		if (end !== undefined && end < start) {
+			throw new Error(`Track "${id}": the line "${text}" ends before it starts.`);
+		}
+		previous = end ?? start;
+	}
 }
 
 function newestFirst<Entry extends { id: string; data: { date: string } }>(entries: Entry[]) {
